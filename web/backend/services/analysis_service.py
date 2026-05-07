@@ -9,8 +9,9 @@ from ..schemas import AnalysisCreate, BatchAnalysisCreate
 from tradingagents.default_config import DEFAULT_CONFIG
 
 
-def build_config(data: AnalysisCreate) -> dict:
+def build_config(data: AnalysisCreate, user_id: int = None) -> dict:
     config = DEFAULT_CONFIG.copy()
+    config["user_id"] = user_id
     config["llm_provider"] = data.llm_provider
     config["deep_think_llm"] = data.deep_think_llm
     config["quick_think_llm"] = data.quick_think_llm
@@ -30,7 +31,7 @@ def build_config(data: AnalysisCreate) -> dict:
 
 
 def create_task(db: Session, user_id: int, data: AnalysisCreate) -> AnalysisTask:
-    config = build_config(data)
+    config = build_config(data, user_id=user_id)
     task = AnalysisTask(
         user_id=user_id,
         ticker=data.ticker.upper(),

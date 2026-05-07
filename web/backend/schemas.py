@@ -56,6 +56,7 @@ class AnalysisCreate(BaseModel):
     openai_reasoning_effort: Optional[str] = None
     anthropic_effort: Optional[str] = None
     agent_prompt_language: str = "Chinese"
+    max_recur_limit: int = 100
 
 
 class AnalysisResponse(BaseModel):
@@ -97,3 +98,21 @@ class UserUpdate(BaseModel):
     email: Optional[str] = None
     role: Optional[Literal["admin", "user"]] = None
     is_active: Optional[bool] = None
+
+
+# --- Prompt Management ---
+class PromptUpdate(BaseModel):
+    language: str  # "zh" or "en"
+    prompt_content: str
+
+
+class PromptResponse(BaseModel):
+    id: int
+    agent_key: str
+    language: str
+    prompt_content: str
+    user_id: Optional[int] = None
+    updated_at: Optional[datetime.datetime] = None
+
+    class Config:
+        from_attributes = True

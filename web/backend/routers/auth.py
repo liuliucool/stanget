@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import User
-from ..schemas import UserCreate, UserLogin, UserResponse, Token
+from ..schemas import UserCreate, UserLogin, UserResponse, Token, PasswordChange
 from ..auth import hash_password, verify_password, create_access_token, get_current_user
 
 router = APIRouter()
@@ -53,13 +53,12 @@ def get_me(current_user: User = Depends(get_current_user)):
 
 @router.put("/password")
 def change_password(
-    old_password: str,
-    new_password: str,
+    data: PasswordChange,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if not verify_password(old_password, current_user.password_hash):
+    if not verify_password(data.old_password, current_user.password_hash):
         raise HTTPException(status_code=400, detail="旧密码错误")
-    current_user.password_hash = hash_password(new_password)
+    current_user.password_hash = hash_password(data.new_password)
     db.commit()
     return {"message": "密码修改成功"}

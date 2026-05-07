@@ -37,6 +37,7 @@ class AnalysisTask(Base):
     created_at = Column(DateTime, default=_utcnow)
     completed_at = Column(DateTime, nullable=True)
     report_dir = Column(String(500), nullable=True)
+    batch_id = Column(String, nullable=True, index=True)
 
     user = relationship("User", back_populates="tasks")
 
@@ -49,3 +50,20 @@ class SystemConfig(Base):
     value = Column(JSON, nullable=False)
     updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow)
     updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+
+
+class AgentPrompt(Base):
+    __tablename__ = "agent_prompts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    agent_key = Column(String(50), nullable=False, index=True)
+    language = Column(String(5), nullable=False)  # 'zh' or 'en'
+    prompt_content = Column(String, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)  # NULL = global default
+    created_at = Column(DateTime, default=_utcnow)
+    updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow)
+
+    __table_args__ = (
+        # Unique constraint: one prompt per agent+language+user
+        {"sqlite_autoincrement": True},
+    )

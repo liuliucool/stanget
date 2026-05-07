@@ -59,6 +59,33 @@ class AnalysisCreate(BaseModel):
     max_recur_limit: int = 100
 
 
+class BatchAnalysisCreate(BaseModel):
+    tickers: list[str] = Field(..., min_length=1, max_length=10, description="股票代码列表，最多10只")
+    analysis_date: str
+    output_language: str = "Chinese"
+    analysts: list[str] = ["market", "social", "news", "fundamentals"]
+    llm_provider: str = "openai"
+    deep_think_llm: str = "gpt-5.4"
+    quick_think_llm: str = "gpt-5.4-mini"
+    max_debate_rounds: int = 3
+    max_risk_discuss_rounds: int = 3
+    data_vendors: Optional[dict] = None
+    checkpoint_enabled: bool = False
+    backend_url: Optional[str] = None
+    google_thinking_level: Optional[str] = None
+    openai_reasoning_effort: Optional[str] = None
+    anthropic_effort: Optional[str] = None
+    agent_prompt_language: str = "Chinese"
+    max_recur_limit: int = 100
+
+
+class BatchAnalysisResponse(BaseModel):
+    batch_id: str
+    task_ids: list[int]
+    tickers: list[str]
+    status: str = "submitted"
+
+
 class AnalysisResponse(BaseModel):
     id: int
     ticker: str

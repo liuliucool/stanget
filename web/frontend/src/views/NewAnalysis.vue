@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import api from '../api'
@@ -17,6 +17,7 @@ const form = reactive({
   quick_think_llm: 'gpt-5.4-mini',
   max_debate_rounds: 3,
   max_risk_discuss_rounds: 3,
+  max_recur_limit: 100,
   data_vendors: {
     core_stock_apis: 'yfinance',
     technical_indicators: 'yfinance',
@@ -25,6 +26,10 @@ const form = reactive({
   },
   checkpoint_enabled: false,
   agent_prompt_language: 'Chinese',
+  backend_url: '',
+  google_thinking_level: null as string | null,
+  openai_reasoning_effort: null as string | null,
+  anthropic_effort: null as string | null,
 })
 
 const analystOptions = [
@@ -45,7 +50,35 @@ const providerOptions = [
   { value: 'openrouter', label: 'OpenRouter' },
   { value: 'azure', label: 'Azure OpenAI' },
   { value: 'ollama', label: 'Ollama' },
+  { value: 'xiaomi', label: '小米 MiMo' },
 ]
+
+const outputLanguageOptions = [
+  { value: 'Chinese', label: '中文' },
+  { value: 'English', label: 'English' },
+  { value: 'Japanese', label: '日本語' },
+  { value: 'Korean', label: '한국어' },
+  { value: 'Hindi', label: 'हिन्दी' },
+  { value: 'Spanish', label: 'Español' },
+  { value: 'Portuguese', label: 'Português' },
+  { value: 'French', label: 'Français' },
+  { value: 'German', label: 'Deutsch' },
+  { value: 'Arabic', label: 'العربية' },
+  { value: 'Russian', label: 'Русский' },
+]
+
+const presetDepth = ref(3)
+
+function applyPreset(depth: number) {
+  presetDepth.value = depth
+  form.max_debate_rounds = depth
+  form.max_risk_discuss_rounds = depth
+}
+
+const showGoogleConfig = computed(() => form.llm_provider === 'google')
+const showOpenaiConfig = computed(() => form.llm_provider === 'openai')
+const showAnthropicConfig = computed(() => form.llm_provider === 'anthropic')
+const showCustomBackend = computed(() => !['openai', 'anthropic', 'google'].includes(form.llm_provider))
 
 const models = ref<Record<string, any>>({})
 onMounted(async () => {
@@ -56,6 +89,9 @@ onMounted(async () => {
 })
 
 async function onProviderChange() {
+  form.google_thinking_level = null
+  form.openai_reasoning_effort = null
+  form.anthropic_effort = null
   try {
     const { data } = await api.get(`/config/models/${form.llm_provider}`)
     models.value = data
@@ -71,7 +107,12 @@ async function handleSubmit() {
   }
   loading.value = true
   try {
-    const { data } = await api.post('/analysis', form)
+    const payload: any = { ...form }
+    if (!payload.backend_url) delete payload.backend_url
+    if (!payload.google_thinking_level) delete payload.google_thinking_level
+    if (!payload.openai_reasoning_effort) delete payload.openai_reasoning_effort
+    if (!payload.anthropic_effort) delete payload.anthropic_effort
+    const { data } = await api.post('/analysis', payload)
     ElMessage.success('分析任务已创建')
     router.push(`/analysis/${data.id}/monitor`)
   } catch (e: any) {
@@ -102,9 +143,7 @@ async function handleSubmit() {
           <el-col :span="8">
             <el-form-item label="输出语言">
               <el-select v-model="form.output_language" style="width:100%;">
-                <el-option label="中文" value="Chinese" />
-                <el-option label="English" value="English" />
-                <el-option label="日本語" value="Japanese" />
+                <el-option v-for="lang in outputLanguageOptions" :key="lang.value" :label="lang.label" :value="lang.value" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -140,15 +179,6 @@ async function handleSubmit() {
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="推理深度">
-              <el-select v-model="form.max_debate_rounds" style="width:100%;">
-                <el-option label="浅层 — 快速分析" :value="1" />
-                <el-option label="中等 — 平衡速度与深度" :value="3" />
-                <el-option label="深层 — 全面深入研究" :value="5" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
             <el-form-item label="快速思考模型">
               <el-select v-model="form.quick_think_llm" style="width:100%;">
                 <el-option v-for="m in (models.quick || [])" :key="m[1]" :label="m[0]" :value="m[1]" />
@@ -162,6 +192,46 @@ async function handleSubmit() {
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="12" v-if="showCustomBackend">
+            <el-form-item label="自定义 API 端点">
+              <el-input v-model="form.backend_url" placeholder="https://your-api.example.com/v1" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <!-- Provider-specific thinking config -->
+        <el-divider content-position="left" style="border-color:#30363d;">
+          <span style="color:#8b949e;font-size:12px;">推理配置</span>
+        </el-divider>
+        <el-row :gutter="16">
+          <el-col :span="12" v-if="showGoogleConfig">
+            <el-form-item label="Gemini 思考模式">
+              <el-select v-model="form.google_thinking_level" style="width:100%;" clearable placeholder="默认">
+                <el-option label="高 — 深度推理" value="high" />
+                <el-option label="中等" value="medium" />
+                <el-option label="低 — 快速响应" value="low" />
+                <el-option label="最小" value="minimal" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="showOpenaiConfig">
+            <el-form-item label="OpenAI 推理强度">
+              <el-select v-model="form.openai_reasoning_effort" style="width:100%;" clearable placeholder="默认">
+                <el-option label="高 — 深度推理" value="high" />
+                <el-option label="中等" value="medium" />
+                <el-option label="低 — 快速响应" value="low" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="showAnthropicConfig">
+            <el-form-item label="Anthropic 努力等级">
+              <el-select v-model="form.anthropic_effort" style="width:100%;" clearable placeholder="默认">
+                <el-option label="高 — 深度推理" value="high" />
+                <el-option label="中等" value="medium" />
+                <el-option label="低 — 快速响应" value="low" />
+              </el-select>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
     </el-card>
@@ -172,16 +242,30 @@ async function handleSubmit() {
       <el-form label-position="top">
         <el-row :gutter="16">
           <el-col :span="8">
+            <el-form-item label="推理深度预设">
+              <el-select v-model="presetDepth" style="width:100%;" @change="applyPreset">
+                <el-option label="浅层 — 快速分析" :value="1" />
+                <el-option label="中等 — 平衡速度与深度" :value="3" />
+                <el-option label="深层 — 全面深入研究" :value="5" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
             <el-form-item label="辩论轮数">
               <el-input-number v-model="form.max_debate_rounds" :min="1" :max="10" style="width:100%;" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="4">
             <el-form-item label="风控讨论轮数">
               <el-input-number v-model="form.max_risk_discuss_rounds" :min="1" :max="10" style="width:100%;" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="4">
+            <el-form-item label="递归限制">
+              <el-input-number v-model="form.max_recur_limit" :min="10" :max="500" :step="10" style="width:100%;" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="4">
             <el-form-item label="Agent Prompt 语言">
               <el-select v-model="form.agent_prompt_language" style="width:100%;">
                 <el-option label="中文" value="Chinese" />
@@ -190,20 +274,44 @@ async function handleSubmit() {
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-divider content-position="left" style="border-color:#30363d;">
+          <span style="color:#8b949e;font-size:12px;">数据供应商</span>
+        </el-divider>
         <el-row :gutter="16">
-          <el-col :span="12">
-            <el-form-item label="股票数据源">
+          <el-col :span="6">
+            <el-form-item label="股票行情数据">
               <el-select v-model="form.data_vendors.core_stock_apis" style="width:100%;">
                 <el-option label="yfinance（免费）" value="yfinance" />
                 <el-option label="Alpha Vantage" value="alpha_vantage" />
+                <el-option label="AKShare（A股免费）" value="akshare" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item label="新闻数据源">
+          <el-col :span="6">
+            <el-form-item label="技术指标数据">
+              <el-select v-model="form.data_vendors.technical_indicators" style="width:100%;">
+                <el-option label="yfinance（免费）" value="yfinance" />
+                <el-option label="Alpha Vantage" value="alpha_vantage" />
+                <el-option label="AKShare（A股免费）" value="akshare" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="基本面数据">
+              <el-select v-model="form.data_vendors.fundamental_data" style="width:100%;">
+                <el-option label="yfinance（免费）" value="yfinance" />
+                <el-option label="Alpha Vantage" value="alpha_vantage" />
+                <el-option label="AKShare（A股免费）" value="akshare" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="新闻数据">
               <el-select v-model="form.data_vendors.news_data" style="width:100%;">
                 <el-option label="yfinance（免费）" value="yfinance" />
                 <el-option label="Alpha Vantage" value="alpha_vantage" />
+                <el-option label="AKShare（A股免费）" value="akshare" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -214,7 +322,6 @@ async function handleSubmit() {
 
     <!-- 操作按钮 -->
     <div style="display:flex;justify-content:flex-end;gap:12px;">
-      <el-button>保存为模板</el-button>
       <el-button type="primary" :loading="loading" @click="handleSubmit" size="large">
         开始分析
       </el-button>

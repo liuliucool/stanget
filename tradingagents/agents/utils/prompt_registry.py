@@ -22,30 +22,15 @@ Resolution order (highest priority first):
 from __future__ import annotations
 
 import contextlib
-from typing import Callable, Generator, Optional
+from typing import TYPE_CHECKING, Callable, Generator, Optional
 
-from sqlalchemy.orm import Session
+from tradingagents.agents.utils.prompt_defaults import (
+    ALL_AGENT_KEYS,
+    get_default_prompt,
+)
 
-from tradingagents.agents.utils.prompt_defaults import get_default_prompt
-
-# ---------------------------------------------------------------------------
-# Agent role keys recognised by the system
-# ---------------------------------------------------------------------------
-
-ALL_AGENT_KEYS: list[str] = [
-    "market_analyst",
-    "sentiment_analyst",
-    "news_analyst",
-    "fundamentals_analyst",
-    "bull_researcher",
-    "bear_researcher",
-    "research_manager",
-    "trader",
-    "aggressive_debator",
-    "conservative_debator",
-    "neutral_debator",
-    "portfolio_manager",
-]
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
 
 # ---------------------------------------------------------------------------
 # PromptRegistry

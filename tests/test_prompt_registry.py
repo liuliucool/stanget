@@ -8,22 +8,8 @@ from tradingagents.agents.utils.prompt_registry import (
     get_prompt,
     init_prompt_registry,
     _registry,
+    ALL_AGENT_KEYS,
 )
-
-ALL_AGENT_KEYS = [
-    "market_analyst",
-    "sentiment_analyst",
-    "news_analyst",
-    "fundamentals_analyst",
-    "bull_researcher",
-    "bear_researcher",
-    "research_manager",
-    "trader",
-    "aggressive_debator",
-    "conservative_debator",
-    "neutral_debator",
-    "portfolio_manager",
-]
 
 
 class TestNormalizeLang:
@@ -107,6 +93,49 @@ class TestQueryDb:
             mock_db_ctx.return_value.__exit__ = MagicMock(return_value=False)
             result = reg._query_db("market_analyst", "en", None)
             assert result is None
+
+    def test_user_specific_override_takes_priority(self):
+        """When user_id is given and a user-specific row exists, return it."""
+        reg = PromptRegistry()
+        mock_session = MagicMock()
+        mock_query = MagicMock()
+
+        # First call (user-specific filter) returns a row
+        user_row = MagicMock(prompt_content="user custom prompt")
+        # Second call (global filter) returns a different row
+        global_row = MagicMock(prompt_content="global prompt")
+
+        mock_filter = MagicMock()
+        mock_filter.first.side_effect = [user_row, global_row]
+        mock_query.filter.return_value = mock_filter
+        mock_session.query.return_value = mock_query
+
+        with patch.object(reg, "_db_session") as mock_db_ctx:
+            mock_db_ctx.return_value.__enter__ = MagicMock(return_value=mock_session)
+            mock_db_ctx.return_value.__exit__ = MagicMock(return_value=False)
+            result = reg._query_db("market_analyst", "zh", user_id=42)
+            assert result == "user custom prompt"
+
+    def test_user_specific_falls_back_to_global(self):
+        """When user_id is given but no user-specific row, fall back to global."""
+        reg = PromptRegistry()
+        mock_session = MagicMock()
+        mock_query = MagicMock()
+
+        # First call (user-specific filter) returns None
+        # Second call (global filter) returns a row
+        global_row = MagicMock(prompt_content="global prompt")
+
+        mock_filter = MagicMock()
+        mock_filter.first.side_effect = [None, global_row]
+        mock_query.filter.return_value = mock_filter
+        mock_session.query.return_value = mock_query
+
+        with patch.object(reg, "_db_session") as mock_db_ctx:
+            mock_db_ctx.return_value.__enter__ = MagicMock(return_value=mock_session)
+            mock_db_ctx.return_value.__exit__ = MagicMock(return_value=False)
+            result = reg._query_db("market_analyst", "zh", user_id=42)
+            assert result == "global prompt"
 
 
 class TestGetPrompt:

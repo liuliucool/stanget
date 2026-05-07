@@ -1,0 +1,94 @@
+import datetime
+from typing import Optional
+from pydantic import BaseModel
+
+
+# --- Auth ---
+class UserCreate(BaseModel):
+    username: str
+    email: str
+    password: str
+
+
+class UserLogin(BaseModel):
+    username: str
+    password: str
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+    role: str
+    is_active: bool
+    created_at: datetime.datetime
+    last_login: Optional[datetime.datetime]
+
+    class Config:
+        from_attributes = True
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+# --- Analysis ---
+class AnalysisCreate(BaseModel):
+    ticker: str
+    analysis_date: str
+    output_language: str = "Chinese"
+    analysts: list[str] = ["market", "social", "news", "fundamentals"]
+    llm_provider: str = "openai"
+    deep_think_llm: str = "gpt-5.4"
+    quick_think_llm: str = "gpt-5.4-mini"
+    max_debate_rounds: int = 3
+    max_risk_discuss_rounds: int = 3
+    data_vendors: dict = None
+    checkpoint_enabled: bool = False
+    backend_url: Optional[str] = None
+    google_thinking_level: Optional[str] = None
+    openai_reasoning_effort: Optional[str] = None
+    anthropic_effort: Optional[str] = None
+    agent_prompt_language: str = "Chinese"
+
+
+class AnalysisResponse(BaseModel):
+    id: int
+    ticker: str
+    analysis_date: str
+    status: str
+    signal: Optional[str]
+    return_pct: Optional[float]
+    created_at: datetime.datetime
+    completed_at: Optional[datetime.datetime]
+
+    class Config:
+        from_attributes = True
+
+
+class AnalysisDetail(AnalysisResponse):
+    config: Optional[dict]
+    report_dir: Optional[str]
+
+
+# --- System Config ---
+class ConfigUpdate(BaseModel):
+    key: str
+    value: dict
+
+
+class ConfigResponse(BaseModel):
+    key: str
+    value: dict
+    updated_at: datetime.datetime
+
+    class Config:
+        from_attributes = True
+
+
+# --- User Management ---
+class UserUpdate(BaseModel):
+    email: Optional[str] = None
+    role: Optional[str] = None
+    is_active: Optional[bool] = None

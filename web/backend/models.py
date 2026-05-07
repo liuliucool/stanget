@@ -1,7 +1,11 @@
 import datetime
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, Float, JSON, ForeignKey
 from sqlalchemy.orm import relationship
-from web.backend.database import Base
+from .database import Base
+
+
+def _utcnow():
+    return datetime.datetime.now(datetime.UTC)
 
 
 class User(Base):
@@ -13,7 +17,7 @@ class User(Base):
     password_hash = Column(String(128), nullable=False)
     role = Column(String(10), nullable=False, default="user")  # "admin" | "user"
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=_utcnow)
     last_login = Column(DateTime, nullable=True)
 
     tasks = relationship("AnalysisTask", back_populates="user")
@@ -30,7 +34,7 @@ class AnalysisTask(Base):
     config = Column(JSON, nullable=True)
     signal = Column(String(20), nullable=True)
     return_pct = Column(Float, nullable=True)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=_utcnow)
     completed_at = Column(DateTime, nullable=True)
     report_dir = Column(String(500), nullable=True)
 
@@ -43,5 +47,5 @@ class SystemConfig(Base):
     id = Column(Integer, primary_key=True, index=True)
     key = Column(String(100), unique=True, nullable=False, index=True)
     value = Column(JSON, nullable=False)
-    updated_at = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
+    updated_at = Column(DateTime, default=_utcnow, onupdate=_utcnow)
     updated_by = Column(Integer, ForeignKey("users.id"), nullable=True)

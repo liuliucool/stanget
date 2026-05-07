@@ -1,5 +1,5 @@
 import datetime
-from typing import Optional
+from typing import Optional, Literal
 from pydantic import BaseModel
 
 
@@ -19,7 +19,7 @@ class UserResponse(BaseModel):
     id: int
     username: str
     email: str
-    role: str
+    role: Literal["admin", "user"]
     is_active: bool
     created_at: datetime.datetime
     last_login: Optional[datetime.datetime]
@@ -44,7 +44,7 @@ class AnalysisCreate(BaseModel):
     quick_think_llm: str = "gpt-5.4-mini"
     max_debate_rounds: int = 3
     max_risk_discuss_rounds: int = 3
-    data_vendors: dict = None
+    data_vendors: Optional[dict] = None
     checkpoint_enabled: bool = False
     backend_url: Optional[str] = None
     google_thinking_level: Optional[str] = None
@@ -90,5 +90,5 @@ class ConfigResponse(BaseModel):
 # --- User Management ---
 class UserUpdate(BaseModel):
     email: Optional[str] = None
-    role: Optional[str] = None
+    role: Optional[Literal["admin", "user"]] = None
     is_active: Optional[bool] = None

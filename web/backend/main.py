@@ -1,20 +1,25 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from web.backend.database import engine, Base
-from web.backend.routers import auth, analysis, config, users, reports
-
-# Create tables
-Base.metadata.create_all(bind=engine)
+from .database import engine, Base
+from .routers import auth, analysis, config, users, reports
 
 app = FastAPI(title="TradingAgents API", version="1.0.0")
 
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.on_event("startup")
+def on_startup():
+    Base.metadata.create_all(bind=engine)
+
 
 app.include_router(auth.router, prefix="/api/auth", tags=["认证"])
 app.include_router(analysis.router, prefix="/api/analysis", tags=["分析任务"])

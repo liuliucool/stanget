@@ -6,6 +6,8 @@ import api from '../api'
 
 const router = useRouter()
 const loading = ref(false)
+const batchMode = ref(false)
+const batchTickers = ref('')
 
 const form = reactive({
   ticker: '',
@@ -101,24 +103,70 @@ async function onProviderChange() {
 }
 
 async function handleSubmit() {
-  if (!form.ticker.trim()) {
-    ElMessage.warning('请输入股票代码')
-    return
-  }
-  loading.value = true
-  try {
-    const payload: any = { ...form }
-    if (!payload.backend_url) delete payload.backend_url
-    if (!payload.google_thinking_level) delete payload.google_thinking_level
-    if (!payload.openai_reasoning_effort) delete payload.openai_reasoning_effort
-    if (!payload.anthropic_effort) delete payload.anthropic_effort
-    const { data } = await api.post('/analysis', payload)
-    ElMessage.success('分析任务已创建')
-    router.push(`/analysis/${data.id}/monitor`)
-  } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || '创建失败')
-  } finally {
-    loading.value = false
+  if (batchMode.value) {
+    // Batch mode
+    const tickers = batchTickers.value
+      .split('\n')
+      .map(t => t.trim())
+      .filter(t => t.length > 0)
+    if (tickers.length === 0) {
+      ElMessage.warning('请输入至少一个股票代码')
+      return
+    }
+    if (tickers.length > 10) {
+      ElMessage.warning('批量分析最多支持10只股票')
+      return
+    }
+    loading.value = true
+    try {
+      const payload: any = {
+        tickers,
+        analysis_date: form.analysis_date,
+        output_language: form.output_language,
+        analysts: form.analysts,
+        llm_provider: form.llm_provider,
+        deep_think_llm: form.deep_think_llm,
+        quick_think_llm: form.quick_think_llm,
+        max_debate_rounds: form.max_debate_rounds,
+        max_risk_discuss_rounds: form.max_risk_discuss_rounds,
+        max_recur_limit: form.max_recur_limit,
+        data_vendors: form.data_vendors,
+        checkpoint_enabled: form.checkpoint_enabled,
+        agent_prompt_language: form.agent_prompt_language,
+      }
+      if (form.backend_url) payload.backend_url = form.backend_url
+      if (form.google_thinking_level) payload.google_thinking_level = form.google_thinking_level
+      if (form.openai_reasoning_effort) payload.openai_reasoning_effort = form.openai_reasoning_effort
+      if (form.anthropic_effort) payload.anthropic_effort = form.anthropic_effort
+      await api.post('/analysis/batch', payload)
+      ElMessage.success(`已提交 ${tickers.length} 只股票的分析任务`)
+      router.push('/')
+    } catch (e: any) {
+      ElMessage.error(e.response?.data?.detail || '创建失败')
+    } finally {
+      loading.value = false
+    }
+  } else {
+    // Single mode
+    if (!form.ticker.trim()) {
+      ElMessage.warning('请输入股票代码')
+      return
+    }
+    loading.value = true
+    try {
+      const payload: any = { ...form }
+      if (!payload.backend_url) delete payload.backend_url
+      if (!payload.google_thinking_level) delete payload.google_thinking_level
+      if (!payload.openai_reasoning_effort) delete payload.openai_reasoning_effort
+      if (!payload.anthropic_effort) delete payload.anthropic_effort
+      const { data } = await api.post('/analysis', payload)
+      ElMessage.success('分析任务已创建')
+      router.push(`/analysis/${data.id}/monitor`)
+    } catch (e: any) {
+      ElMessage.error(e.response?.data?.detail || '创建失败')
+    } finally {
+      loading.value = false
+    }
   }
 }
 </script>
@@ -129,18 +177,26 @@ async function handleSubmit() {
     <el-card shadow="never" style="background:#161b22;border:1px solid #30363d;margin-bottom:16px;">
       <template #header><span style="color:#58a6ff;font-weight:bold;">① 基础信息</span></template>
       <el-form label-position="top">
+        <el-form-item label="分析模式">
+          <el-radio-group v-model="batchMode">
+            <el-radio-button :value="false">单股分析</el-radio-button>
+            <el-radio-button :value="true">批量分析</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="!batchMode" label="股票代码">
+          <el-input v-model="form.ticker" placeholder="例如: AAPL, 7203.T, 0700.HK" />
+        </el-form-item>
+        <el-form-item v-else label="股票代码（批量）">
+          <el-input v-model="batchTickers" type="textarea" :rows="4" placeholder="每行一个股票代码，最多10只&#10;例如:&#10;600519.SH&#10;000858.SZ" />
+          <div style="font-size:12px;color:#8b949e;margin-top:4px;">每行一个代码，最多10只</div>
+        </el-form-item>
         <el-row :gutter="16">
-          <el-col :span="8">
-            <el-form-item label="股票代码">
-              <el-input v-model="form.ticker" placeholder="例如: AAPL, 7203.T, 0700.HK" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="分析日期">
               <el-date-picker v-model="form.analysis_date" type="date" value-format="YYYY-MM-DD" style="width:100%;" :disabled-date="(d: Date) => d > new Date()" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item label="输出语言">
               <el-select v-model="form.output_language" style="width:100%;">
                 <el-option v-for="lang in outputLanguageOptions" :key="lang.value" :label="lang.label" :value="lang.value" />

@@ -1,0 +1,50 @@
+import json
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from typing import Dict, Set
+
+router = APIRouter()
+
+
+class ConnectionManager:
+    def __init__(self):
+        self.active: Dict[int, Set[WebSocket]] = {}
+
+    async def connect(self, task_id: int, ws: WebSocket):
+        await ws.accept()
+        self.active.setdefault(task_id, set()).add(ws)
+
+    def disconnect(self, task_id: int, ws: WebSocket):
+        if task_id in self.active:
+            self.active[task_id].discard(ws)
+            if not self.active[task_id]:
+                del self.active[task_id]
+
+    async def broadcast(self, task_id: int, message: dict):
+        if task_id not in self.active:
+            return
+        dead = []
+        for ws in self.active[task_id]:
+            try:
+                await ws.send_json(message)
+            except Exception:
+                dead.append(ws)
+        for ws in dead:
+            self.active[task_id].discard(ws)
+
+
+manager = ConnectionManager()
+
+
+@router.websocket("/analysis/{task_id}")
+async def ws_analysis(websocket: WebSocket, task_id: int):
+    await manager.connect(task_id, websocket)
+    try:
+        while True:
+            # Keep connection alive, ignore client messages
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect(task_id, websocket)
+
+
+async def broadcast_status(task_id: int, message: dict):
+    await manager.broadcast(task_id, message)

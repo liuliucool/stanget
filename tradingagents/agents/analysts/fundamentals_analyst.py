@@ -10,6 +10,8 @@ from tradingagents.agents.utils.agent_utils import (
 )
 from tradingagents.dataflows.config import get_config
 
+SYSTEM_MESSAGE_ZH = """你是一位研究员，负责分析公司过去一周的基本面信息。请撰写一份全面的公司基本面信息报告，包括财务文件、公司概况、基本公司财务数据和公司财务历史，以获得公司基本面信息的全貌，为交易者提供参考。请确保包含尽可能多的细节。提供具体、可操作的见解和支撑证据，帮助交易者做出明智的决策。"""
+
 
 def create_fundamentals_analyst(llm):
     def fundamentals_analyst_node(state):
@@ -23,12 +25,20 @@ def create_fundamentals_analyst(llm):
             get_income_statement,
         ]
 
-        system_message = (
-            "You are a researcher tasked with analyzing fundamental information over the past week about a company. Please write a comprehensive report of the company's fundamental information such as financial documents, company profile, basic company financials, and company financial history to gain a full view of the company's fundamental information to inform traders. Make sure to include as much detail as possible. Provide specific, actionable insights with supporting evidence to help traders make informed decisions."
-            + " Make sure to append a Markdown table at the end of the report to organize key points in the report, organized and easy to read."
-            + " Use the available tools: `get_fundamentals` for comprehensive company analysis, `get_balance_sheet`, `get_cashflow`, and `get_income_statement` for specific financial statements."
-            + get_language_instruction(),
-        )
+        config = get_config()
+        if config.get("agent_prompt_language", "English").strip().lower() != "english":
+            system_message = (
+                SYSTEM_MESSAGE_ZH
+                + """ 确保在报告末尾附加一个Markdown表格，以组织报告中的关键要点，使其条理清晰、易于阅读。"""
+                + " 使用可用工具：`get_fundamentals` 用于全面的公司分析，`get_balance_sheet`、`get_cashflow` 和 `get_income_statement` 用于特定的财务报表。"
+            )
+        else:
+            system_message = (
+                "You are a researcher tasked with analyzing fundamental information over the past week about a company. Please write a comprehensive report of the company's fundamental information such as financial documents, company profile, basic company financials, and company financial history to gain a full view of the company's fundamental information to inform traders. Make sure to include as much detail as possible. Provide specific, actionable insights with supporting evidence to help traders make informed decisions."
+                + " Make sure to append a Markdown table at the end of the report to organize key points in the report, organized and easy to read."
+                + " Use the available tools: `get_fundamentals` for comprehensive company analysis, `get_balance_sheet`, `get_cashflow`, and `get_income_statement` for specific financial statements."
+                + get_language_instruction()
+            )
 
         prompt = ChatPromptTemplate.from_messages(
             [

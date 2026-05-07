@@ -7,18 +7,19 @@ from ..models import User
 from ..schemas import AnalysisCreate, AnalysisResponse, AnalysisDetail
 from ..auth import get_current_user
 from ..services.analysis_service import create_task, get_user_tasks, get_all_tasks, get_task, delete_task
+from ..services.runner import run_analysis
 
 router = APIRouter()
 
 
 @router.post("", response_model=AnalysisResponse, status_code=201)
-def create_analysis(
+async def create_analysis(
     data: AnalysisCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     task = create_task(db, current_user.id, data)
-    # TODO: will be wired to runner in Task 13
+    asyncio.create_task(run_analysis(task.id))
     return task
 
 

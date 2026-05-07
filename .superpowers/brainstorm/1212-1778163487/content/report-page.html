@@ -1,0 +1,204 @@
+<h2>分析报告页面</h2>
+<p class="subtitle">完整报告展示 + K线图 + 技术指标 + 决策流程</p>
+
+<div class="mockup">
+  <div class="mockup-header">分析报告页面</div>
+  <div class="mockup-body" style="padding:0;">
+    <div style="background:#0d1117;color:#c9d1d9;font-size:12px;min-height:650px;">
+      <!-- 顶栏 -->
+      <div style="height:48px;background:#161b22;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between;padding:0 20px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="color:#8b949e;">📊 分析报告</span>
+          <span style="font-weight:bold;font-size:14px;">AAPL</span>
+          <span style="background:#238636;color:white;padding:2px 8px;border-radius:4px;font-size:11px;">买入</span>
+          <span style="color:#8b949e;">2024-11-19</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button style="padding:4px 12px;background:#30363d;border:none;border-radius:4px;color:#c9d1d9;cursor:pointer;font-size:11px;">导出 PDF</button>
+          <button style="padding:4px 12px;background:#30363d;border:none;border-radius:4px;color:#c9d1d9;cursor:pointer;font-size:11px;">导出 Markdown</button>
+        </div>
+      </div>
+
+      <!-- 信号摘要 -->
+      <div style="padding:16px 20px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;">
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;text-align:center;">
+          <div style="color:#8b949e;font-size:11px;">信号</div>
+          <div style="font-size:20px;font-weight:bold;color:#3fb950;">买入</div>
+        </div>
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;text-align:center;">
+          <div style="color:#8b949e;font-size:11px;">目标价</div>
+          <div style="font-size:20px;font-weight:bold;color:#58a6ff;">$245.00</div>
+        </div>
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;text-align:center;">
+          <div style="color:#8b949e;font-size:11px;">止损价</div>
+          <div style="font-size:20px;font-weight:bold;color:#f85149;">$210.00</div>
+        </div>
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;text-align:center;">
+          <div style="color:#8b949e;font-size:11px;">持仓周期</div>
+          <div style="font-size:20px;font-weight:bold;color:#f0883e;">3-6 月</div>
+        </div>
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;text-align:center;">
+          <div style="color:#8b949e;font-size:11px;">仓位建议</div>
+          <div style="font-size:20px;font-weight:bold;color:#a371f7;">5%</div>
+        </div>
+      </div>
+
+      <div style="display:flex;padding:0 20px 16px;gap:16px;">
+        <!-- 左侧：K线图 + 指标 -->
+        <div style="flex:2;">
+          <!-- K线图 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span style="font-weight:bold;">AAPL 价格走势</span>
+              <div style="display:flex;gap:4px;">
+                <span style="padding:2px 8px;background:#1f6feb22;color:#58a6ff;border-radius:4px;font-size:10px;">1M</span>
+                <span style="padding:2px 8px;color:#8b949e;font-size:10px;">3M</span>
+                <span style="padding:2px 8px;color:#8b949e;font-size:10px;">6M</span>
+                <span style="padding:2px 8px;color:#8b949e;font-size:10px;">1Y</span>
+              </div>
+            </div>
+            <!-- 模拟 K 线图 -->
+            <div style="height:200px;position:relative;overflow:hidden;">
+              <svg width="100%" height="200" viewBox="0 0 600 200">
+                <!-- 网格线 -->
+                <line x1="0" y1="50" x2="600" y2="50" stroke="#21262d" stroke-width="0.5"/>
+                <line x1="0" y1="100" x2="600" y2="100" stroke="#21262d" stroke-width="0.5"/>
+                <line x1="0" y1="150" x2="600" y2="150" stroke="#21262d" stroke-width="0.5"/>
+                <!-- 价格线（模拟） -->
+                <polyline points="20,140 50,130 80,125 110,135 140,120 170,115 200,110 230,105 260,95 290,90 320,85 350,80 380,75 410,70 440,65 470,60 500,55 530,50 560,45 590,40" fill="none" stroke="#58a6ff" stroke-width="2"/>
+                <!-- 买入信号 -->
+                <circle cx="290" cy="90" r="6" fill="#238636" opacity="0.8"/>
+                <text x="290" y="82" text-anchor="middle" fill="#3fb950" font-size="9">买入</text>
+                <!-- 目标价线 -->
+                <line x1="20" y1="30" x2="590" y2="30" stroke="#3fb950" stroke-width="1" stroke-dasharray="4,4"/>
+                <text x="595" y="34" fill="#3fb950" font-size="9">$245</text>
+                <!-- 止损线 -->
+                <line x1="20" y1="160" x2="590" y2="160" stroke="#f85149" stroke-width="1" stroke-dasharray="4,4"/>
+                <text x="595" y="164" fill="#f85149" font-size="9">$210</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 技术指标 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+            <div style="font-weight:bold;margin-bottom:12px;">技术指标</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <div style="padding:8px;background:#0d1117;border-radius:6px;">
+                <div style="color:#8b949e;font-size:10px;">RSI (14)</div>
+                <div style="font-size:16px;font-weight:bold;color:#f0883e;">78.5</div>
+                <div style="font-size:10px;color:#f85149;">超买</div>
+              </div>
+              <div style="padding:8px;background:#0d1117;border-radius:6px;">
+                <div style="color:#8b949e;font-size:10px;">MACD</div>
+                <div style="font-size:16px;font-weight:bold;color:#3fb950;">金叉</div>
+                <div style="font-size:10px;color:#3fb950;">看涨</div>
+              </div>
+              <div style="padding:8px;background:#0d1117;border-radius:6px;">
+                <div style="color:#8b949e;font-size:10px;">布林带</div>
+                <div style="font-size:16px;font-weight:bold;color:#f0883e;">上轨</div>
+                <div style="font-size:10px;color:#f0883e;">突破</div>
+              </div>
+              <div style="padding:8px;background:#0d1117;border-radius:6px;">
+                <div style="color:#8b949e;font-size:10px;">ADX</div>
+                <div style="font-size:16px;font-weight:bold;color:#58a6ff;">32.1</div>
+                <div style="font-size:10px;color:#58a6ff;">趋势中</div>
+              </div>
+              <div style="padding:8px;background:#0d1117;border-radius:6px;">
+                <div style="color:#8b949e;font-size:10px;">ATR</div>
+                <div style="font-size:16px;font-weight:bold;color:#c9d1d9;">3.45</div>
+                <div style="font-size:10px;color:#8b949e;">波动率</div>
+              </div>
+              <div style="padding:8px;background:#0d1117;border-radius:6px;">
+                <div style="color:#8b949e;font-size:10px;">MFI</div>
+                <div style="font-size:16px;font-weight:bold;color:#3fb950;">65.2</div>
+                <div style="font-size:10px;color:#3fb950;">资金流入</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：决策流程 + 报告 -->
+        <div style="flex:1;max-width:320px;">
+          <!-- 决策流程 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:16px;">
+            <div style="font-weight:bold;margin-bottom:12px;">决策流程</div>
+            <div style="font-size:11px;">
+              <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;">
+                <div style="width:20px;height:20px;border-radius:50%;background:#238636;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;">✓</div>
+                <div>
+                  <div style="color:#3fb950;">分析师团队</div>
+                  <div style="color:#484f58;">4 份报告已完成</div>
+                </div>
+              </div>
+              <div style="border-left:1px solid #30363d;margin-left:10px;height:12px;"></div>
+              <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;">
+                <div style="width:20px;height:20px;border-radius:50%;background:#238636;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;">✓</div>
+                <div>
+                  <div style="color:#3fb950;">多空辩论</div>
+                  <div style="color:#484f58;">3 轮辩论 · 多头胜出</div>
+                </div>
+              </div>
+              <div style="border-left:1px solid #30363d;margin-left:10px;height:12px;"></div>
+              <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;">
+                <div style="width:20px;height:20px;border-radius:50%;background:#238636;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;">✓</div>
+                <div>
+                  <div style="color:#3fb950;">交易员决策</div>
+                  <div style="color:#484f58;">建议买入 · 入场 $228</div>
+                </div>
+              </div>
+              <div style="border-left:1px solid #30363d;margin-left:10px;height:12px;"></div>
+              <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;">
+                <div style="width:20px;height:20px;border-radius:50%;background:#238636;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;">✓</div>
+                <div>
+                  <div style="color:#3fb950;">风控辩论</div>
+                  <div style="color:#484f58;">3 轮讨论 · 风险可控</div>
+                </div>
+              </div>
+              <div style="border-left:1px solid #30363d;margin-left:10px;height:12px;"></div>
+              <div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;">
+                <div style="width:20px;height:20px;border-radius:50%;background:#238636;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px;">✓</div>
+                <div>
+                  <div style="color:#3fb950;">最终决策</div>
+                  <div style="color:#484f58;">买入 · 目标 $245</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 投资论点 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+            <div style="font-weight:bold;margin-bottom:12px;">投资论点</div>
+            <div style="font-size:11px;color:#8b949e;line-height:1.6;">
+              <p style="margin:0 0 8px;">基于多维度分析，AAPL 展现强劲的基本面支撑和技术面动能：</p>
+              <p style="margin:0 0 4px;">• AI 智能家居扩张驱动营收增长</p>
+              <p style="margin:0 0 4px;">• 财务健康，ROE 和 ROA 表现优异</p>
+              <p style="margin:0 0 4px;">• MACD 金叉确认上升趋势</p>
+              <p style="margin:0 0 8px;">• 社交媒体情绪积极，机构增持</p>
+              <p style="margin:0;color:#f0883e;">⚠ 风险提示：RSI 超买，需关注回调风险</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分析师报告 Tab -->
+      <div style="padding:0 20px 16px;">
+        <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;">
+          <div style="display:flex;border-bottom:1px solid #30363d;">
+            <div style="padding:8px 16px;color:#58a6ff;border-bottom:2px solid #58a6ff;cursor:pointer;font-size:11px;">技术分析</div>
+            <div style="padding:8px 16px;color:#8b949e;cursor:pointer;font-size:11px;">情绪分析</div>
+            <div style="padding:8px 16px;color:#8b949e;cursor:pointer;font-size:11px;">新闻分析</div>
+            <div style="padding:8px 16px;color:#8b949e;cursor:pointer;font-size:11px;">基本面分析</div>
+            <div style="padding:8px 16px;color:#8b949e;cursor:pointer;font-size:11px;">多空辩论</div>
+            <div style="padding:8px 16px;color:#8b949e;cursor:pointer;font-size:11px;">风控讨论</div>
+          </div>
+          <div style="padding:16px;font-size:12px;color:#8b949e;line-height:1.8;max-height:200px;overflow-y:auto;">
+            <strong style="color:#c9d1d9;">技术分析报告</strong><br><br>
+            AAPL 近期呈现强劲的上升趋势。RSI 在 11 月初达到 100 的极端超买水平后有所回落，目前稳定在 78.5 附近，表明买方力量仍然强劲但需警惕短期回调风险。<br><br>
+            MACD 指标显示金叉信号持续，短期均线位于长期均线上方，确认了上升趋势的延续。布林带呈上升趋势，价格接近上轨，暗示可能存在突破机会。<br><br>
+            ADX 值为 32.1，表明当前处于中等强度的趋势中。ATR 值有所上升，反映市场活跃度增加。综合来看，技术面支持看多观点，但需注意超买风险。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,173 @@
+<h2>实时监控 — 分析进行中</h2>
+<p class="subtitle">WebSocket 实时推送 Agent 状态、消息流和报告更新</p>
+
+<div class="mockup">
+  <div class="mockup-header">实时监控页面</div>
+  <div class="mockup-body" style="padding:0;">
+    <div style="background:#0d1117;color:#c9d1d9;font-size:12px;min-height:600px;">
+      <!-- 顶栏 -->
+      <div style="height:48px;background:#161b22;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between;padding:0 20px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="color:#8b949e;">📡 实时监控</span>
+          <span style="background:#1f6feb22;color:#58a6ff;padding:2px 8px;border-radius:4px;font-size:11px;">AAPL · 2024-11-19</span>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center;">
+          <span style="color:#3fb950;font-size:11px;">● 已连接</span>
+          <span style="color:#8b949e;font-size:11px;">⏱ 03:42</span>
+          <button style="padding:4px 12px;background:#30363d;border:none;border-radius:4px;color:#c9d1d9;cursor:pointer;font-size:11px;">取消</button>
+        </div>
+      </div>
+
+      <div style="display:flex;height:552px;">
+        <!-- 左侧：Agent 状态面板 -->
+        <div style="width:280px;border-right:1px solid #30363d;overflow-y:auto;">
+          <!-- 整体进度 -->
+          <div style="padding:12px;border-bottom:1px solid #30363d;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="color:#8b949e;">整体进度</span>
+              <span style="color:#58a6ff;">5/11</span>
+            </div>
+            <div style="height:6px;background:#21262d;border-radius:3px;overflow:hidden;">
+              <div style="width:45%;height:100%;background:linear-gradient(90deg,#1f6feb,#58a6ff);border-radius:3px;"></div>
+            </div>
+          </div>
+
+          <!-- 分析师团队 -->
+          <div style="padding:8px 12px;background:#1f6feb11;border-bottom:1px solid #30363d;">
+            <div style="color:#58a6ff;font-weight:bold;font-size:11px;margin-bottom:6px;">分析师团队</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+              <span style="color:#3fb950;">✓</span>
+              <span>技术分析师</span>
+              <span style="margin-left:auto;color:#3fb950;font-size:11px;">完成</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+              <span style="color:#3fb950;">✓</span>
+              <span>情绪分析师</span>
+              <span style="margin-left:auto;color:#3fb950;font-size:11px;">完成</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+              <span style="color:#3fb950;">✓</span>
+              <span>新闻分析师</span>
+              <span style="margin-left:auto;color:#3fb950;font-size:11px;">完成</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;">
+              <span style="animation:pulse 1.5s infinite;color:#f0883e;">◉</span>
+              <span style="color:#f0883e;">基本面分析师</span>
+              <span style="margin-left:auto;"><span style="display:inline-block;width:12px;height:12px;border:2px solid #f0883e;border-top-color:transparent;border-radius:50%;animation:spin 1s linear infinite;"></span></span>
+            </div>
+          </div>
+
+          <!-- 研究团队 -->
+          <div style="padding:8px 12px;border-bottom:1px solid #30363d;">
+            <div style="color:#8b949e;font-size:11px;margin-bottom:6px;">研究团队</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>多头研究员</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>空头研究员</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>研究经理</span>
+            </div>
+          </div>
+
+          <!-- 交易团队 -->
+          <div style="padding:8px 12px;border-bottom:1px solid #30363d;">
+            <div style="color:#8b949e;font-size:11px;margin-bottom:6px;">交易团队</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>交易员</span>
+            </div>
+          </div>
+
+          <!-- 风控团队 -->
+          <div style="padding:8px 12px;border-bottom:1px solid #30363d;">
+            <div style="color:#8b949e;font-size:11px;margin-bottom:6px;">风控团队</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>激进分析师</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>保守分析师</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>中性分析师</span>
+            </div>
+          </div>
+
+          <!-- 投资组合 -->
+          <div style="padding:8px 12px;">
+            <div style="color:#8b949e;font-size:11px;margin-bottom:6px;">投资组合管理</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:4px 0;color:#484f58;">
+              <span>○</span><span>投资组合经理</span>
+            </div>
+          </div>
+
+          <!-- 统计 -->
+          <div style="padding:12px;border-top:1px solid #30363d;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+            <div><span style="color:#8b949e;">LLM 调用:</span> <span style="color:#58a6ff;">12</span></div>
+            <div><span style="color:#8b949e;">工具调用:</span> <span style="color:#58a6ff;">28</span></div>
+            <div><span style="color:#8b949e;">输入 Token:</span> <span style="color:#58a6ff;">45.2k</span></div>
+            <div><span style="color:#8b949e;">输出 Token:</span> <span style="color:#58a6ff;">12.8k</span></div>
+          </div>
+        </div>
+
+        <!-- 右侧：消息流 + 报告 -->
+        <div style="flex:1;display:flex;flex-direction:column;">
+          <!-- Tab 切换 -->
+          <div style="display:flex;border-bottom:1px solid #30363d;background:#161b22;">
+            <div style="padding:8px 16px;color:#58a6ff;border-bottom:2px solid #58a6ff;cursor:pointer;">消息流</div>
+            <div style="padding:8px 16px;color:#8b949e;cursor:pointer;">当前报告</div>
+            <div style="padding:8px 16px;color:#8b949e;cursor:pointer;">完整报告</div>
+          </div>
+
+          <!-- 消息流 -->
+          <div style="flex:1;padding:12px;overflow-y:auto;font-size:12px;">
+            <div style="margin-bottom:8px;padding:8px;background:#161b22;border-radius:6px;border-left:3px solid #3fb950;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:#3fb950;">技术分析师</span>
+                <span style="color:#484f58;">14:32:15</span>
+              </div>
+              <div style="color:#8b949e;">已获取 AAPL 近 30 日交易数据，正在计算技术指标...</div>
+            </div>
+
+            <div style="margin-bottom:8px;padding:8px;background:#161b22;border-radius:6px;border-left:3px solid #1f6feb;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:#1f6feb;">工具调用</span>
+                <span style="color:#484f58;">14:32:16</span>
+              </div>
+              <div style="color:#8b949e;font-family:monospace;">get_indicators(symbol="AAPL", indicators=["RSI","MACD","BB"])</div>
+            </div>
+
+            <div style="margin-bottom:8px;padding:8px;background:#161b22;border-radius:6px;border-left:3px solid #3fb950;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:#3fb950;">技术分析师</span>
+                <span style="color:#484f58;">14:32:28</span>
+              </div>
+              <div style="color:#8b949e;">RSI 处于超买区域（78.5），MACD 金叉信号，布林带上轨突破...</div>
+            </div>
+
+            <div style="margin-bottom:8px;padding:8px;background:#161b22;border-radius:6px;border-left:3px solid #f0883e;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:#f0883e;">基本面分析师</span>
+                <span style="color:#484f58;">14:33:01</span>
+              </div>
+              <div style="color:#8b949e;">正在获取 AAPL 最新季度财务报表...</div>
+            </div>
+
+            <div style="margin-bottom:8px;padding:8px;background:#161b22;border-radius:6px;border-left:3px solid #1f6feb;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="color:#1f6feb;">工具调用</span>
+                <span style="color:#484f58;">14:33:02</span>
+              </div>
+              <div style="color:#8b949e;font-family:monospace;">get_balance_sheet(symbol="AAPL")</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+</style>

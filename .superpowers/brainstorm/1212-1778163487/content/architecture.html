@@ -1,0 +1,64 @@
+<h2>整体架构设计</h2>
+<p class="subtitle">TradingAgents Web — 前后端分离 + 渐进式升级</p>
+
+<div class="mockup">
+  <div class="mockup-header">系统架构图</div>
+  <div class="mockup-body" style="font-family:monospace;font-size:13px;line-height:1.6;padding:20px;background:#0d1117;color:#c9d1d9;">
+    <pre style="margin:0;white-space:pre;overflow-x:auto;">
+┌─────────────────────────────────────────────────────────────────────┐
+│                          Nginx (反向代理)                            │
+│   ┌──────────────┐    ┌──────────────┐    ┌──────────────────┐      │
+│   │  Vue SPA     │    │  /api/*      │    │  /ws/*           │      │
+│   │  静态文件     │───▶│  FastAPI     │───▶│  WebSocket       │      │
+│   │  (构建产物)   │    │  REST API    │    │  实时推送         │      │
+│   └──────────────┘    └──────┬───────┘    └────────┬─────────┘      │
+│                              │                     │                │
+└──────────────────────────────┼─────────────────────┼────────────────┘
+                               │                     │
+                    ┌──────────▼─────────────────────▼──────────┐
+                    │              FastAPI 后端                   │
+                    │  ┌─────────┐ ┌──────────┐ ┌────────────┐  │
+                    │  │ 认证模块 │ │ 任务管理  │ │ WebSocket  │  │
+                    │  │ JWT+角色 │ │ 后台执行  │ │ 状态广播   │  │
+                    │  └────┬────┘ └────┬─────┘ └─────┬──────┘  │
+                    │       │          │              │          │
+                    │  ┌────▼──────────▼──────────────▼──────┐  │
+                    │  │         TradingAgentsGraph           │  │
+                    │  │  (LangGraph DAG — 原有核心逻辑)       │  │
+                    │  └─────────────────────────────────────┘  │
+                    │       │                                    │
+                    │  ┌────▼─────┐  ┌───────────┐              │
+                    │  │ SQLite   │  │ 文件存储   │              │
+                    │  │ (用户/   │  │ (报告/     │              │
+                    │  │  任务)   │  │  日志)     │              │
+                    │  └──────────┘  └───────────┘              │
+                    └───────────────────────────────────────────┘
+
+升级路径：
+  SQLite  ──▶  PostgreSQL   (用户量增大时)
+  BackgroundTasks ──▶ Celery + Redis   (并发分析增多时)
+    </pre>
+  </div>
+</div>
+
+<div class="section">
+  <h3>核心设计原则</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">🔌 松耦合</strong><br>
+      <span style="color:#8b949e;">Vue ↔ FastAPI 通过 REST + WebSocket 通信，可独立部署和升级</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">📦 渐进式</strong><br>
+      <span style="color:#8b949e;">SQLite 起步 → PostgreSQL，BackgroundTasks → Celery，无需一步到位</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">🔄 复用核心</strong><br>
+      <span style="color:#8b949e;">TradingAgentsGraph 不改动，Web 层只是新的「壳」</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">🌐 全中文化</strong><br>
+      <span style="color:#8b949e;">i18n 方案统一管理 UI 文案、Agent prompt 模板、报告模板</span>
+    </div>
+  </div>
+</div>

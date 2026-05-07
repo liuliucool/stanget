@@ -1,0 +1,159 @@
+<h2>分析历史 + 股票对比</h2>
+<p class="subtitle">按股票浏览 + 时间线视图 + 多次分析结果对比</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">按股票浏览</div>
+    <div class="mockup-body" style="padding:0;">
+      <div style="background:#0d1117;color:#c9d1d9;font-size:12px;min-height:400px;">
+        <div style="padding:12px;border-bottom:1px solid #30363d;display:flex;gap:8px;">
+          <input style="flex:1;padding:6px 12px;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#c9d1d9;font-size:12px;" placeholder="搜索股票代码...">
+          <select style="padding:6px 8px;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#c9d1d9;font-size:12px;">
+            <option>全部信号</option>
+            <option>买入</option>
+            <option>持有</option>
+            <option>卖出</option>
+          </select>
+        </div>
+        <div style="padding:8px 12px;">
+          <!-- AAPL -->
+          <div style="padding:12px;background:#161b22;border:1px solid #30363d;border-radius:8px;margin-bottom:8px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span style="font-weight:bold;font-size:14px;">AAPL</span>
+                <span style="color:#8b949e;margin-left:8px;">Apple Inc.</span>
+              </div>
+              <span style="background:#238636;color:white;padding:2px 8px;border-radius:4px;font-size:10px;">买入</span>
+            </div>
+            <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:#8b949e;">
+              <span>3 次分析</span>
+              <span>最新: 2024-11-19</span>
+              <span style="color:#3fb950;">平均收益: +18.5%</span>
+            </div>
+            <div style="display:flex;gap:4px;margin-top:8px;">
+              <span style="padding:2px 6px;background:#23863622;color:#3fb950;border-radius:3px;font-size:10px;">11-19 买入 +26.6%</span>
+              <span style="padding:2px 6px;background:#1f6feb22;color:#58a6ff;border-radius:3px;font-size:10px;">11-05 增持 +12.3%</span>
+              <span style="padding:2px 6px;background:#f8514922;color:#f85149;border-radius:3px;font-size:10px;">10-20 持有 -2.1%</span>
+            </div>
+          </div>
+
+          <!-- NVDA -->
+          <div style="padding:12px;background:#161b22;border:1px solid #30363d;border-radius:8px;margin-bottom:8px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span style="font-weight:bold;font-size:14px;">NVDA</span>
+                <span style="color:#8b949e;margin-left:8px;">NVIDIA Corp.</span>
+              </div>
+              <span style="background:#1f6feb;color:white;padding:2px 8px;border-radius:4px;font-size:10px;">增持</span>
+            </div>
+            <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:#8b949e;">
+              <span>2 次分析</span>
+              <span>最新: 2024-11-18</span>
+              <span style="color:#3fb950;">平均收益: +22.1%</span>
+            </div>
+          </div>
+
+          <!-- TSLA -->
+          <div style="padding:12px;background:#161b22;border:1px solid #30363d;border-radius:8px;cursor:pointer;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <span style="font-weight:bold;font-size:14px;">TSLA</span>
+                <span style="color:#8b949e;margin-left:8px;">Tesla Inc.</span>
+              </div>
+              <span style="background:#f0883e;color:white;padding:2px 8px;border-radius:4px;font-size:10px;">运行中</span>
+            </div>
+            <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:#8b949e;">
+              <span>1 次分析</span>
+              <span>进行中...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">收益曲线对比</div>
+    <div class="mockup-body" style="padding:0;">
+      <div style="background:#0d1117;color:#c9d1d9;font-size:12px;min-height:400px;">
+        <div style="padding:12px;border-bottom:1px solid #30363d;display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;gap:8px;">
+            <span style="padding:4px 10px;background:#23863622;color:#3fb950;border-radius:4px;font-size:11px;cursor:pointer;">AAPL</span>
+            <span style="padding:4px 10px;background:#1f6feb22;color:#58a6ff;border-radius:4px;font-size:11px;cursor:pointer;">NVDA</span>
+            <span style="padding:4px 10px;background:#30363d;color:#8b949e;border-radius:4px;font-size:11px;cursor:pointer;">+ 添加</span>
+          </div>
+          <select style="padding:4px 8px;background:#161b22;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:11px;">
+            <option>累计收益</option>
+            <option>夏普比率</option>
+            <option>最大回撤</option>
+          </select>
+        </div>
+        <!-- 对比图表 -->
+        <div style="padding:16px;">
+          <svg width="100%" height="250" viewBox="0 0 500 250">
+            <!-- 网格 -->
+            <line x1="40" y1="20" x2="40" y2="220" stroke="#21262d" stroke-width="0.5"/>
+            <line x1="40" y1="220" x2="480" y2="220" stroke="#21262d" stroke-width="0.5"/>
+            <line x1="40" y1="70" x2="480" y2="70" stroke="#21262d" stroke-width="0.5" stroke-dasharray="2,2"/>
+            <line x1="40" y1="120" x2="480" y2="120" stroke="#21262d" stroke-width="0.5" stroke-dasharray="2,2"/>
+            <line x1="40" y1="170" x2="480" y2="170" stroke="#21262d" stroke-width="0.5" stroke-dasharray="2,2"/>
+            <!-- Y 轴标签 -->
+            <text x="35" y="25" text-anchor="end" fill="#484f58" font-size="9">30%</text>
+            <text x="35" y="75" text-anchor="end" fill="#484f58" font-size="9">20%</text>
+            <text x="35" y="125" text-anchor="end" fill="#484f58" font-size="9">10%</text>
+            <text x="35" y="175" text-anchor="end" fill="#484f58" font-size="9">0%</text>
+            <!-- X 轴标签 -->
+            <text x="80" y="235" text-anchor="middle" fill="#484f58" font-size="9">1月</text>
+            <text x="200" y="235" text-anchor="middle" fill="#484f58" font-size="9">2月</text>
+            <text x="320" y="235" text-anchor="middle" fill="#484f58" font-size="9">3月</text>
+            <text x="440" y="235" text-anchor="middle" fill="#484f58" font-size="9">11月</text>
+            <!-- AAPL 线 -->
+            <polyline points="60,200 100,195 140,190 180,185 220,175 260,160 300,140 340,120 380,100 420,75 460,50" fill="none" stroke="#3fb950" stroke-width="2"/>
+            <!-- NVDA 线 -->
+            <polyline points="60,200 100,190 140,180 180,170 220,155 260,135 300,110 340,90 380,70 420,55 460,40" fill="none" stroke="#58a6ff" stroke-width="2"/>
+            <!-- 图例 -->
+            <rect x="350" y="10" width="10" height="3" fill="#3fb950"/>
+            <text x="365" y="14" fill="#8b949e" font-size="10">AAPL +26.62%</text>
+            <rect x="350" y="22" width="10" height="3" fill="#58a6ff"/>
+            <text x="365" y="26" fill="#8b949e" font-size="10">NVDA +24.36%</text>
+          </svg>
+        </div>
+        <!-- 对比表格 -->
+        <div style="padding:0 16px 16px;">
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <tr style="color:#8b949e;border-bottom:1px solid #30363d;">
+              <td style="padding:6px 0;">指标</td>
+              <td style="text-align:right;">AAPL</td>
+              <td style="text-align:right;">NVDA</td>
+              <td style="text-align:right;">S&P 500</td>
+            </tr>
+            <tr style="border-bottom:1px solid #21262d;">
+              <td style="padding:6px 0;">累计收益</td>
+              <td style="text-align:right;color:#3fb950;">+26.62%</td>
+              <td style="text-align:right;color:#3fb950;">+24.36%</td>
+              <td style="text-align:right;color:#8b949e;">+10.2%</td>
+            </tr>
+            <tr style="border-bottom:1px solid #21262d;">
+              <td style="padding:6px 0;">年化收益</td>
+              <td style="text-align:right;color:#3fb950;">+30.50%</td>
+              <td style="text-align:right;color:#3fb950;">+27.58%</td>
+              <td style="text-align:right;color:#8b949e;">+12.8%</td>
+            </tr>
+            <tr style="border-bottom:1px solid #21262d;">
+              <td style="padding:6px 0;">夏普比率</td>
+              <td style="text-align:right;color:#58a6ff;">8.21</td>
+              <td style="text-align:right;color:#58a6ff;">6.39</td>
+              <td style="text-align:right;color:#8b949e;">1.85</td>
+            </tr>
+            <tr>
+              <td style="padding:6px 0;">最大回撤</td>
+              <td style="text-align:right;color:#3fb950;">-0.91%</td>
+              <td style="text-align:right;color:#f0883e;">-1.69%</td>
+              <td style="text-align:right;color:#f85149;">-3.2%</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

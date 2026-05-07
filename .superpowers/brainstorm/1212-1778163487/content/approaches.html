@@ -1,0 +1,53 @@
+<h2>架构方案对比</h2>
+<p class="subtitle">TradingAgents Web 前端 — 三种实现路径</p>
+
+<div class="section">
+  <h3>需求回顾</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+    <div>✅ FastAPI + Vue 前后端分离</div>
+    <div>✅ 专业金融风（深色、数据密集）</div>
+    <div>✅ 全部中文化（UI + 报告 + Prompt）</div>
+    <div>✅ 服务器部署、多人使用</div>
+    <div>✅ 角色权限（管理员/普通用户）</div>
+    <div>✅ WebSocket 实时推送</div>
+    <div>✅ 丰富图表（K线、指标、收益曲线）</div>
+    <div>✅ 每次分析可独立配置</div>
+    <div>✅ 历史记录（股票维度 + 时间线 + 对比）</div>
+    <div>✅ 完整替代 CLI 的所有功能</div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>单体部署 — FastAPI 直接服务 Vue</h3>
+      <p><strong>架构：</strong>FastAPI 同时提供 API 和 Vue 静态文件，SQLite 存储用户和任务数据，WebSocket 内嵌在 FastAPI 中。</p>
+      <p><strong>优点：</strong>部署最简单（一个进程），开发效率高，适合小团队。</p>
+      <p><strong>缺点：</strong>扩展性有限，高并发分析时单进程可能瓶颈。</p>
+      <p><strong>适合：</strong>10 人以内团队，单台服务器。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>生产级 — FastAPI + Nginx + PostgreSQL</h3>
+      <p><strong>架构：</strong>Vue 构建后由 Nginx 托管，FastAPI 纯 API 服务，PostgreSQL 存储，Celery + Redis 处理后台分析任务。</p>
+      <p><strong>优点：</strong>扩展性好，前后端可独立部署，任务队列解耦分析流程。</p>
+      <p><strong>缺点：</strong>组件多（Nginx/PG/Redis/Celery），部署和运维复杂。</p>
+      <p><strong>适合：</strong>50+ 用户，需要高可用。</p>
+    </div>
+  </div>
+
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>平衡方案 — FastAPI + Nginx + SQLite/PostgreSQL 可切换</h3>
+      <p><strong>架构：</strong>Vue 构建后由 Nginx 托管（或开发时 FastAPI 代理），FastAPI 提供 API + WebSocket，数据库 SQLite 起步可切 PostgreSQL，分析任务用 FastAPI BackgroundTasks 起步可切 Celery。</p>
+      <p><strong>优点：</strong>初期简单，后期可平滑升级，不需要一开始就装 Redis/Celery。</p>
+      <p><strong>缺点：</strong>需要设计好抽象层，避免数据库切换时大量改动。</p>
+      <p><strong>适合：</strong>初期小团队，但预留扩展空间。</p>
+    </div>
+  </div>
+</div>

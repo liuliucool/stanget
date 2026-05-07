@@ -1,0 +1,239 @@
+<h2>系统配置 + 用户管理</h2>
+<p class="subtitle">管理员配置全局参数 / 用户角色权限管理</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">系统配置页面（管理员）</div>
+    <div class="mockup-body" style="padding:0;">
+      <div style="background:#0d1117;color:#c9d1d9;font-size:12px;min-height:450px;">
+        <div style="height:40px;background:#161b22;border-bottom:1px solid #30363d;display:flex;align-items:center;padding:0 16px;">
+          <span style="color:#8b949e;">⚙️ 系统配置</span>
+          <span style="margin-left:auto;background:#f8514922;color:#f85149;padding:2px 8px;border-radius:4px;font-size:10px;">仅管理员</span>
+        </div>
+        <div style="padding:16px;">
+          <!-- LLM 提供商 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:12px;">
+            <div style="font-weight:bold;margin-bottom:12px;color:#58a6ff;">🤖 LLM 提供商配置</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">默认提供商</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>OpenAI</option>
+                  <option>Anthropic</option>
+                  <option>DeepSeek</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">API Key</label>
+                <input style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;" type="password" value="sk-••••••••">
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">默认快速模型</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>GPT-5.4 Mini</option>
+                  <option>GPT-5.4 Nano</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">默认深度模型</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>GPT-5.4</option>
+                  <option>GPT-5.2</option>
+                </select>
+              </div>
+            </div>
+            <button style="margin-top:12px;padding:6px 16px;background:#21262d;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;cursor:pointer;font-size:11px;">+ 添加其他提供商</button>
+          </div>
+
+          <!-- 数据源 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;margin-bottom:12px;">
+            <div style="font-weight:bold;margin-bottom:12px;color:#58a6ff;">📊 数据源配置</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">股票数据</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>yfinance（免费）</option>
+                  <option>Alpha Vantage</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">技术指标</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>yfinance（免费）</option>
+                  <option>Alpha Vantage</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">基本面数据</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>yfinance（免费）</option>
+                  <option>Alpha Vantage</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">新闻数据</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>yfinance（免费）</option>
+                  <option>Alpha Vantage</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 系统设置 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+            <div style="font-weight:bold;margin-bottom:12px;color:#58a6ff;">⚙️ 系统设置</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">默认输出语言</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>中文</option>
+                  <option>English</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">最大并发任务</label>
+                <input style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;" type="number" value="3">
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">报告保留天数</label>
+                <input style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;" type="number" value="90">
+              </div>
+              <div>
+                <label style="display:block;color:#8b949e;font-size:11px;margin-bottom:4px;">Agent Prompt 语言</label>
+                <select style="width:100%;padding:6px 8px;background:#0d1117;border:1px solid #30363d;border-radius:4px;color:#c9d1d9;font-size:12px;">
+                  <option>中文</option>
+                  <option>English（推理更准）</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;">
+                <input type="checkbox" checked style="accent-color:#1f6feb;">
+                <span style="color:#8b949e;">启用记忆日志</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;">
+                <input type="checkbox" style="accent-color:#1f6feb;">
+                <span style="color:#8b949e;">启用断点恢复</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top:16px;text-align:right;">
+            <button style="padding:8px 24px;background:#238636;border:none;border-radius:6px;color:white;cursor:pointer;font-size:13px;font-weight:bold;">保存配置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">用户管理页面（管理员）</div>
+    <div class="mockup-body" style="padding:0;">
+      <div style="background:#0d1117;color:#c9d1d9;font-size:12px;min-height:450px;">
+        <div style="height:40px;background:#161b22;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between;padding:0 16px;">
+          <span style="color:#8b949e;">👤 用户管理</span>
+          <button style="padding:4px 12px;background:#238636;border:none;border-radius:4px;color:white;cursor:pointer;font-size:11px;">+ 添加用户</button>
+        </div>
+        <div style="padding:16px;">
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <tr style="color:#8b949e;border-bottom:1px solid #30363d;">
+              <td style="padding:8px 0;">用户</td>
+              <td>角色</td>
+              <td>分析次数</td>
+              <td>最后登录</td>
+              <td>操作</td>
+            </tr>
+            <tr style="border-bottom:1px solid #21262d;">
+              <td style="padding:10px 0;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:24px;height:24px;border-radius:50%;background:#f85149;display:flex;align-items:center;justify-content:center;font-size:10px;">A</span>
+                  <div>
+                    <div style="font-weight:bold;">admin</div>
+                    <div style="color:#484f58;font-size:10px;">admin@trading.ai</div>
+                  </div>
+                </div>
+              </td>
+              <td><span style="background:#f8514922;color:#f85149;padding:2px 6px;border-radius:3px;">管理员</span></td>
+              <td>45</td>
+              <td>刚刚</td>
+              <td><span style="color:#484f58;">—</span></td>
+            </tr>
+            <tr style="border-bottom:1px solid #21262d;">
+              <td style="padding:10px 0;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:24px;height:24px;border-radius:50%;background:#1f6feb;display:flex;align-items:center;justify-content:center;font-size:10px;">Z</span>
+                  <div>
+                    <div style="font-weight:bold;">zhang_wei</div>
+                    <div style="color:#484f58;font-size:10px;">zhang@company.com</div>
+                  </div>
+                </div>
+              </td>
+              <td><span style="background:#1f6feb22;color:#58a6ff;padding:2px 6px;border-radius:3px;">用户</span></td>
+              <td>28</td>
+              <td>2 小时前</td>
+              <td>
+                <span style="color:#58a6ff;cursor:pointer;">编辑</span>
+                <span style="color:#484f58;margin:0 4px;">|</span>
+                <span style="color:#f85149;cursor:pointer;">禁用</span>
+              </td>
+            </tr>
+            <tr style="border-bottom:1px solid #21262d;">
+              <td style="padding:10px 0;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:24px;height:24px;border-radius:50%;background:#3fb950;display:flex;align-items:center;justify-content:center;font-size:10px;">L</span>
+                  <div>
+                    <div style="font-weight:bold;">li_ming</div>
+                    <div style="color:#484f58;font-size:10px;">li@company.com</div>
+                  </div>
+                </div>
+              </td>
+              <td><span style="background:#1f6feb22;color:#58a6ff;padding:2px 6px;border-radius:3px;">用户</span></td>
+              <td>12</td>
+              <td>1 天前</td>
+              <td>
+                <span style="color:#58a6ff;cursor:pointer;">编辑</span>
+                <span style="color:#484f58;margin:0 4px;">|</span>
+                <span style="color:#f85149;cursor:pointer;">禁用</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:10px 0;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:24px;height:24px;border-radius:50%;background:#f0883e;display:flex;align-items:center;justify-content:center;font-size:10px;">W</span>
+                  <div>
+                    <div style="font-weight:bold;">wang_fang</div>
+                    <div style="color:#484f58;font-size:10px;">wang@company.com</div>
+                  </div>
+                </div>
+              </td>
+              <td><span style="background:#1f6feb22;color:#58a6ff;padding:2px 6px;border-radius:3px;">用户</span></td>
+              <td>5</td>
+              <td>3 天前</td>
+              <td>
+                <span style="color:#58a6ff;cursor:pointer;">编辑</span>
+                <span style="color:#484f58;margin:0 4px;">|</span>
+                <span style="color:#f85149;cursor:pointer;">禁用</span>
+              </td>
+            </tr>
+          </table>
+
+          <!-- 角色说明 -->
+          <div style="margin-top:20px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;">
+            <div style="font-weight:bold;margin-bottom:8px;font-size:11px;">角色权限说明</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10px;">
+              <div style="padding:8px;background:#0d1117;border-radius:4px;">
+                <div style="color:#f85149;font-weight:bold;">管理员</div>
+                <div style="color:#8b949e;margin-top:4px;">• 配置系统参数<br>• 管理用户账号<br>• 查看所有分析记录<br>• 提交分析任务</div>
+              </div>
+              <div style="padding:8px;background:#0d1117;border-radius:4px;">
+                <div style="color:#58a6ff;font-weight:bold;">普通用户</div>
+                <div style="color:#8b949e;margin-top:4px;">• 提交分析任务<br>• 查看自己的记录<br>• 修改个人配置<br>• 导出报告</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

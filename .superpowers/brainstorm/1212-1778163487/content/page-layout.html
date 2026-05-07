@@ -1,0 +1,145 @@
+<h2>页面结构设计</h2>
+<p class="subtitle">TradingAgents Web — 主要页面和导航布局</p>
+
+<div class="mockup">
+  <div class="mockup-header">整体布局框架</div>
+  <div class="mockup-body" style="padding:0;">
+    <div style="display:flex;height:500px;background:#0d1117;color:#c9d1d9;font-size:13px;">
+      <!-- 左侧导航栏 -->
+      <div style="width:220px;background:#161b22;border-right:1px solid #30363d;display:flex;flex-direction:column;">
+        <div style="padding:16px;border-bottom:1px solid #30363d;">
+          <div style="font-size:16px;font-weight:bold;color:#58a6ff;">📊 TradingAgents</div>
+          <div style="font-size:11px;color:#8b949e;margin-top:4px;">多智能体金融交易框架</div>
+        </div>
+        <div style="padding:8px;flex:1;">
+          <div style="padding:8px 12px;border-radius:6px;background:#1f6feb22;color:#58a6ff;margin-bottom:2px;">📈 仪表盘</div>
+          <div style="padding:8px 12px;border-radius:6px;color:#8b949e;margin-bottom:2px;">🚀 新建分析</div>
+          <div style="padding:8px 12px;border-radius:6px;color:#8b949e;margin-bottom:2px;">📋 分析历史</div>
+          <div style="padding:8px 12px;border-radius:6px;color:#8b949e;margin-bottom:2px;">📊 股票对比</div>
+          <div style="padding:8px 12px;border-radius:6px;color:#8b949e;margin-bottom:2px;">⚙️ 系统配置</div>
+          <div style="padding:8px 12px;border-radius:6px;color:#8b949e;">👤 用户管理</div>
+        </div>
+        <div style="padding:12px;border-top:1px solid #30363d;font-size:11px;color:#8b949e;">
+          <div>🟢 管理员</div>
+          <div style="margin-top:4px;">admin@trading.ai</div>
+        </div>
+      </div>
+
+      <!-- 主内容区 -->
+      <div style="flex:1;display:flex;flex-direction:column;">
+        <!-- 顶栏 -->
+        <div style="height:48px;background:#161b22;border-bottom:1px solid #30363d;display:flex;align-items:center;justify-content:space-between;padding:0 20px;">
+          <div style="color:#8b949e;">仪表盘</div>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <span style="color:#8b949e;font-size:12px;">🔔 2</span>
+            <span style="color:#8b949e;font-size:12px;">🌙</span>
+            <span style="width:28px;height:28px;border-radius:50%;background:#1f6feb;display:flex;align-items:center;justify-content:center;font-size:12px;">A</span>
+          </div>
+        </div>
+
+        <!-- 内容区 -->
+        <div style="flex:1;padding:20px;overflow-y:auto;">
+          <!-- 统计卡片 -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;">
+            <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+              <div style="color:#8b949e;font-size:12px;">总分析次数</div>
+              <div style="font-size:24px;font-weight:bold;color:#58a6ff;">128</div>
+              <div style="color:#3fb950;font-size:11px;">↑ 12% 本月</div>
+            </div>
+            <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+              <div style="color:#8b949e;font-size:12px;">平均收益率</div>
+              <div style="font-size:24px;font-weight:bold;color:#3fb950;">+18.5%</div>
+              <div style="color:#3fb950;font-size:11px;">↑ 3.2% vs 上月</div>
+            </div>
+            <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+              <div style="color:#8b949e;font-size:12px;">夏普比率</div>
+              <div style="font-size:24px;font-weight:bold;color:#f0883e;">2.45</div>
+              <div style="color:#8b949e;font-size:11px;">稳定区间</div>
+            </div>
+            <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+              <div style="color:#8b949e;font-size:12px;">运行中任务</div>
+              <div style="font-size:24px;font-weight:bold;color:#f85149;">2</div>
+              <div style="color:#8b949e;font-size:11px;">队列 1 个</div>
+            </div>
+          </div>
+
+          <!-- 最近分析 -->
+          <div style="background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <span style="font-weight:bold;">最近分析</span>
+              <span style="color:#58a6ff;font-size:12px;cursor:pointer;">查看全部 →</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <tr style="border-bottom:1px solid #30363d;color:#8b949e;">
+                <td style="padding:8px 0;">股票</td>
+                <td>日期</td>
+                <td>信号</td>
+                <td>收益率</td>
+                <td>状态</td>
+              </tr>
+              <tr style="border-bottom:1px solid #21262d;">
+                <td style="padding:8px 0;font-weight:bold;">AAPL</td>
+                <td>2024-11-19</td>
+                <td><span style="background:#238636;color:white;padding:2px 8px;border-radius:4px;font-size:11px;">买入</span></td>
+                <td style="color:#3fb950;">+26.62%</td>
+                <td><span style="color:#3fb950;">✓ 完成</span></td>
+              </tr>
+              <tr style="border-bottom:1px solid #21262d;">
+                <td style="padding:8px 0;font-weight:bold;">NVDA</td>
+                <td>2024-11-18</td>
+                <td><span style="background:#1f6feb;color:white;padding:2px 8px;border-radius:4px;font-size:11px;">增持</span></td>
+                <td style="color:#3fb950;">+15.3%</td>
+                <td><span style="color:#3fb950;">✓ 完成</span></td>
+              </tr>
+              <tr>
+                <td style="padding:8px 0;font-weight:bold;">TSLA</td>
+                <td>2024-11-19</td>
+                <td><span style="color:#8b949e;">—</span></td>
+                <td style="color:#8b949e;">—</td>
+                <td><span style="color:#f0883e;">⏳ 运行中</span></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>页面清单</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">📈 仪表盘</strong><br>
+      <span style="color:#8b949e;">统计概览、最近分析、运行中任务</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">🚀 新建分析</strong><br>
+      <span style="color:#8b949e;">选股/日期/分析师/LLM/数据源/辩论轮数 全部可配</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">📡 实时监控</strong><br>
+      <span style="color:#8b949e;">Agent 状态、消息流、报告实时更新、WebSocket</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">📊 分析报告</strong><br>
+      <span style="color:#8b949e;">完整报告展示、K线图、技术指标、决策流程</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">📋 分析历史</strong><br>
+      <span style="color:#8b949e;">按股票浏览 + 时间线视图 + 搜索筛选</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">📊 股票对比</strong><br>
+      <span style="color:#8b949e;">多次分析结果对比、收益曲线叠加</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">⚙️ 系统配置</strong><br>
+      <span style="color:#8b949e;">LLM 提供商、API Key、数据源、语言设置</span>
+    </div>
+    <div style="padding:12px;background:#161b22;border-radius:8px;border:1px solid #30363d;">
+      <strong style="color:#58a6ff;">👤 用户管理</strong><br>
+      <span style="color:#8b949e;">注册/登录、角色分配（管理员/用户）</span>
+    </div>
+  </div>
+</div>

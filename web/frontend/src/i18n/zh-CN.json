@@ -1,0 +1,109 @@
+{
+  "app": {
+    "name": "TradingAgents",
+    "subtitle": "多智能体金融交易框架"
+  },
+  "nav": {
+    "dashboard": "仪表盘",
+    "newAnalysis": "新建分析",
+    "history": "分析历史",
+    "compare": "股票对比",
+    "systemConfig": "系统配置",
+    "userManage": "用户管理"
+  },
+  "dashboard": {
+    "totalAnalyses": "总分析次数",
+    "avgReturn": "平均收益率",
+    "sharpeRatio": "夏普比率",
+    "runningTasks": "运行中任务",
+    "recentAnalyses": "最近分析",
+    "viewAll": "查看全部"
+  },
+  "analysis": {
+    "ticker": "股票代码",
+    "date": "分析日期",
+    "language": "输出语言",
+    "analysts": "分析师团队",
+    "market": "技术分析师",
+    "social": "情绪分析师",
+    "news": "新闻分析师",
+    "fundamentals": "基本面分析师",
+    "provider": "LLM 提供商",
+    "quickModel": "快速思考模型",
+    "deepModel": "深度思考模型",
+    "debateRounds": "辩论轮数",
+    "riskRounds": "风控讨论轮数",
+    "dataSource": "数据源",
+    "startAnalysis": "开始分析",
+    "saveAsTemplate": "保存为模板"
+  },
+  "monitor": {
+    "progress": "整体进度",
+    "connected": "已连接",
+    "messages": "消息流",
+    "currentReport": "当前报告",
+    "fullReport": "完整报告",
+    "llmCalls": "LLM 调用",
+    "toolCalls": "工具调用",
+    "inputTokens": "输入 Token",
+    "outputTokens": "输出 Token",
+    "cancel": "取消"
+  },
+  "report": {
+    "signal": "信号",
+    "targetPrice": "目标价",
+    "stopLoss": "止损价",
+    "timeHorizon": "持仓周期",
+    "positionSize": "仓位建议",
+    "exportPdf": "导出 PDF",
+    "exportMd": "导出 Markdown",
+    "techAnalysis": "技术分析",
+    "sentimentAnalysis": "情绪分析",
+    "newsAnalysis": "新闻分析",
+    "fundamentalAnalysis": "基本面分析",
+    "debate": "多空辩论",
+    "riskDiscussion": "风控讨论"
+  },
+  "signal": {
+    "buy": "买入",
+    "overweight": "增持",
+    "hold": "持有",
+    "underweight": "减持",
+    "sell": "卖出"
+  },
+  "status": {
+    "pending": "等待中",
+    "running": "运行中",
+    "completed": "已完成",
+    "failed": "失败",
+    "cancelled": "已取消"
+  },
+  "common": {
+    "search": "搜索",
+    "filter": "筛选",
+    "export": "导出",
+    "save": "保存",
+    "cancel": "取消",
+    "confirm": "确认",
+    "delete": "删除",
+    "edit": "编辑",
+    "add": "添加",
+    "loading": "加载中...",
+    "noData": "暂无数据"
+  },
+  "login": {
+    "title": "登录",
+    "username": "用户名",
+    "password": "密码",
+    "submit": "登录",
+    "register": "注册",
+    "noAccount": "没有账号？"
+  },
+  "user": {
+    "role": "角色",
+    "admin": "管理员",
+    "user": "普通用户",
+    "active": "启用",
+    "disabled": "禁用"
+  }
+}

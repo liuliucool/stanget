@@ -8,6 +8,11 @@ from typing import Annotated
 from datetime import datetime, timedelta
 
 
+class AKShareError(Exception):
+    """Exception raised when AKShare API call fails."""
+    pass
+
+
 def _normalize_symbol(symbol: str) -> str:
     """Strip exchange suffix (.SH/.SZ/.BJ) for AKShare API calls."""
     return symbol.split(".")[0] if "." in symbol else symbol

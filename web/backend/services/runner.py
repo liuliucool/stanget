@@ -19,10 +19,9 @@ async def run_analysis(task_id: int):
         task.status = "running"
         db.commit()
 
-        config = task.config
-        selected_analysts = config.get("analysts", ["market", "social", "news", "fundamentals"])
-
         try:
+            config = task.config
+            selected_analysts = config.get("analysts", ["market", "social", "news", "fundamentals"])
             await broadcast_status(task_id, {"type": "agent_status", "agent": "系统", "status": "in_progress"})
 
             graph = TradingAgentsGraph(
@@ -31,7 +30,7 @@ async def run_analysis(task_id: int):
                 debug=False,
             )
 
-            loop = asyncio.get_event_loop()
+            loop = asyncio.get_running_loop()
             final_state, decision = await loop.run_in_executor(
                 None, lambda: graph.propagate(task.ticker, task.analysis_date)
             )
@@ -47,9 +46,15 @@ async def run_analysis(task_id: int):
             await broadcast_status(task_id, {"type": "completed", "signal": decision})
 
         except Exception as e:
-            task.status = "failed"
-            db.commit()
-            await broadcast_status(task_id, {"type": "error", "message": str(e)})
+            try:
+                task.status = "failed"
+                db.commit()
+            except Exception:
+                pass
+            try:
+                await broadcast_status(task_id, {"type": "error", "message": str(e)})
+            except Exception:
+                pass
 
     finally:
         db.close()

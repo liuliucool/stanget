@@ -1,13 +1,17 @@
 import asyncio
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from ..auth import get_current_user
 from ..database import get_db
 from ..models import User
 from ..schemas import AnalysisCreate, AnalysisResponse, AnalysisDetail
-from ..auth import get_current_user
 from ..services.analysis_service import create_task, get_user_tasks, get_all_tasks, get_task, delete_task
 from ..services.runner import run_analysis
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -19,7 +23,11 @@ async def create_analysis(
     db: Session = Depends(get_db),
 ):
     task = create_task(db, current_user.id, data)
-    asyncio.create_task(run_analysis(task.id))
+    bg = asyncio.create_task(run_analysis(task.id))
+    bg.add_done_callback(
+        lambda t: logger.exception("Analysis task failed", exc_info=t.exception())
+        if not t.cancelled() and t.exception() else None
+    )
     return task
 
 

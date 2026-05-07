@@ -1,3 +1,63 @@
-from fastapi import APIRouter
+import asyncio
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..models import User
+from ..schemas import AnalysisCreate, AnalysisResponse, AnalysisDetail
+from ..auth import get_current_user
+from ..services.analysis_service import create_task, get_user_tasks, get_all_tasks, get_task, delete_task
 
 router = APIRouter()
+
+
+@router.post("", response_model=AnalysisResponse, status_code=201)
+def create_analysis(
+    data: AnalysisCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    task = create_task(db, current_user.id, data)
+    # TODO: will be wired to runner in Task 13
+    return task
+
+
+@router.get("", response_model=list[AnalysisResponse])
+def list_analyses(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    if current_user.role == "admin":
+        return get_all_tasks(db)
+    return get_user_tasks(db, current_user.id)
+
+
+@router.get("/{task_id}", response_model=AnalysisDetail)
+def get_analysis(
+    task_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    task = get_task(db, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="分析任务不存在")
+    if current_user.role != "admin" and task.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="无权访问此任务")
+    return task
+
+
+@router.delete("/{task_id}")
+def delete_analysis(
+    task_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    task = get_task(db, task_id)
+    if not task:
+        raise HTTPException(status_code=404, detail="分析任务不存在")
+    if current_user.role != "admin" and task.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="无权删除此任务")
+    if task.status == "running":
+        raise HTTPException(status_code=400, detail="不能删除运行中的任务")
+    delete_task(db, task_id)
+    return {"message": "删除成功"}

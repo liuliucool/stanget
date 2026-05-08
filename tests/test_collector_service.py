@@ -118,8 +118,8 @@ class TestSyncRegistry:
 
         count = db_session.query(CollectorRegistryModel).count()
         assert count > 0
-        # We know there are 17 collectors registered (from implementations/__init__.py)
-        assert count == 17
+        # We know there are 18 collectors registered (from implementations/__init__.py)
+        assert count == 18
 
     def test_idempotent(self, db_session: Session, service: CollectorService):
         """Calling sync_registry twice does not duplicate entries."""
@@ -142,6 +142,10 @@ class TestSyncRegistry:
         )
         assert entry is not None
         assert entry.display_name == "A股日线行情"
+        assert entry.description == "获取A股日线OHLCV行情数据，支持前复权/后复权，来源东方财富"
+        assert entry.fields is not None
+        assert "date" in entry.fields
+        assert "close" in entry.fields
         assert entry.category == "core_stock_apis"
         assert entry.target_table == "stock_ohlcv"
         assert entry.is_enabled is True

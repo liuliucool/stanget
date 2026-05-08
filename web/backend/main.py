@@ -38,6 +38,7 @@ def on_startup():
     init_prompt_registry(SessionLocal)
 
     # Sync collector registry table from Python registry
+    import tradingagents.collectors.implementations  # noqa: F401 — trigger collector registration
     from web.backend.services.collector_service import CollectorService
     collector_service = CollectorService()
     db2 = SessionLocal()

@@ -1,0 +1,316 @@
+"""Collector Service -- orchestration layer for data collection."""
+
+from __future__ import annotations
+
+import time
+from datetime import datetime
+
+import pandas as pd
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from tradingagents.collectors.registry import registry
+from tradingagents.dataflows.db_models import (
+    CollectionLog,
+    CollectorRegistry as CollectorRegistryModel,
+    DataCollectionBase,
+)
+
+
+class CollectorService:
+    """Orchestrates data collection tasks."""
+
+    # ------------------------------------------------------------------
+    # Registry sync
+    # ------------------------------------------------------------------
+
+    def sync_registry(self, db: Session) -> None:
+        """Sync collector_registry table from Python registry.
+
+        Creates entries for all registered collectors that do not yet
+        exist in the database.  Called on startup.
+        """
+        for collector_cls in registry.list_all():
+            existing = (
+                db.query(CollectorRegistryModel)
+                .filter(CollectorRegistryModel.name == collector_cls.name)
+                .first()
+            )
+            if not existing:
+                instance = collector_cls()
+                db.add(
+                    CollectorRegistryModel(
+                        name=collector_cls.name,
+                        display_name=collector_cls.display_name,
+                        category=collector_cls.category,
+                        params_schema=collector_cls.params_schema,
+                        default_params=instance.get_default_params(),
+                        target_table=collector_cls.target_table,
+                        akshare_func=collector_cls.name,
+                    )
+                )
+        db.commit()
+
+    # ------------------------------------------------------------------
+    # Listing / stats
+    # ------------------------------------------------------------------
+
+    def list_collectors(self, db: Session) -> list[dict]:
+        """List all registered collectors with their status."""
+        rows = db.query(CollectorRegistryModel).all()
+        result: list[dict] = []
+        for r in rows:
+            last_log = (
+                db.query(CollectionLog)
+                .filter(CollectionLog.collector_id == r.id)
+                .order_by(CollectionLog.started_at.desc())
+                .first()
+            )
+            result.append(
+                {
+                    "name": r.name,
+                    "display_name": r.display_name,
+                    "category": r.category,
+                    "is_enabled": r.is_enabled,
+                    "params_schema": r.params_schema,
+                    "default_params": r.default_params,
+                    "target_table": r.target_table,
+                    "last_sync": (
+                        last_log.started_at.isoformat()
+                        if last_log and last_log.started_at
+                        else None
+                    ),
+                    "last_status": last_log.status if last_log else None,
+                    "last_count": last_log.records_count if last_log else 0,
+                }
+            )
+        return result
+
+    def get_data_stats(self, db: Session) -> dict:
+        """Return stats for each data table."""
+        tables = DataCollectionBase.metadata.tables
+        stats: list[dict] = []
+        total_records = 0
+        for table_name in tables:
+            if table_name in ("collector_registry", "collection_log"):
+                continue
+            try:
+                count = db.execute(
+                    text(f"SELECT COUNT(*) FROM {table_name}")
+                ).scalar()
+                last = db.execute(
+                    text(
+                        f"SELECT collected_at FROM {table_name}"
+                        " ORDER BY collected_at DESC LIMIT 1"
+                    )
+                ).scalar()
+                stats.append(
+                    {
+                        "table": table_name,
+                        "count": count,
+                        "last_updated": last.isoformat() if last else None,
+                    }
+                )
+                total_records += count
+            except Exception:
+                stats.append(
+                    {"table": table_name, "count": 0, "last_updated": None}
+                )
+        return {"tables": stats, "total_records": total_records}
+
+    # ------------------------------------------------------------------
+    # Collection logs
+    # ------------------------------------------------------------------
+
+    def get_collection_logs(
+        self,
+        db: Session,
+        collector_name: str | None = None,
+        limit: int = 50,
+    ) -> list[dict]:
+        """Get collection logs, optionally filtered by collector name."""
+        q = db.query(CollectionLog)
+        if collector_name:
+            reg = (
+                db.query(CollectorRegistryModel)
+                .filter(CollectorRegistryModel.name == collector_name)
+                .first()
+            )
+            if reg:
+                q = q.filter(CollectionLog.collector_id == reg.id)
+        logs = q.order_by(CollectionLog.started_at.desc()).limit(limit).all()
+        return [
+            {
+                "id": l.id,
+                "collector_id": l.collector_id,
+                "status": l.status,
+                "params": l.params,
+                "records_count": l.records_count,
+                "error_message": l.error_message,
+                "started_at": l.started_at.isoformat() if l.started_at else None,
+                "completed_at": (
+                    l.completed_at.isoformat() if l.completed_at else None
+                ),
+                "duration_ms": l.duration_ms,
+            }
+            for l in logs
+        ]
+
+    # ------------------------------------------------------------------
+    # Run collectors
+    # ------------------------------------------------------------------
+
+    async def run_collector(
+        self,
+        db: Session,
+        name: str,
+        params: dict | None = None,
+        force: bool = False,
+    ) -> dict:
+        """Execute a single collector.
+
+        - ``force=False``: incremental (only new data)
+        - ``force=True``: full sync (overwrite existing)
+        """
+        # Get collector class from registry
+        collector_cls = registry.get(name)
+        collector = collector_cls()
+
+        # Merge default params with user params
+        effective_params = {**collector.get_default_params(), **(params or {})}
+
+        # Get collector_registry record
+        reg_record = (
+            db.query(CollectorRegistryModel)
+            .filter(CollectorRegistryModel.name == name)
+            .first()
+        )
+        if not reg_record:
+            raise ValueError(f"Collector {name} not in registry table")
+
+        # Create log entry
+        log = CollectionLog(
+            collector_id=reg_record.id,
+            status="running",
+            params=effective_params,
+            started_at=datetime.utcnow(),
+        )
+        db.add(log)
+        db.commit()
+
+        start_time = time.time()
+        try:
+            # Collect data
+            if force:
+                df = await collector.collect(effective_params)
+            else:
+                last_sync = self._get_last_sync(db, name)
+                df = await collector.collect_incremental(
+                    effective_params, last_sync
+                )
+
+            # Map fields
+            df = collector.map_fields(df)
+
+            # Validate
+            validation = collector.validate(df)
+
+            # Upsert to DB
+            count = self._upsert(db, collector.target_table, df, force)
+
+            # Update log
+            log.status = "success" if validation.is_valid else "partial"
+            log.records_count = count
+            log.completed_at = datetime.utcnow()
+            log.duration_ms = int((time.time() - start_time) * 1000)
+            db.commit()
+
+            return {
+                "status": log.status,
+                "count": count,
+                "duration_ms": log.duration_ms,
+                "warnings": validation.warnings,
+                "errors": validation.errors,
+            }
+        except Exception as e:
+            log.status = "failed"
+            log.error_message = str(e)
+            log.completed_at = datetime.utcnow()
+            log.duration_ms = int((time.time() - start_time) * 1000)
+            db.commit()
+            raise
+
+    async def run_all(
+        self, db: Session, force: bool = False
+    ) -> list[dict]:
+        """Run all enabled collectors sequentially."""
+        collectors = (
+            db.query(CollectorRegistryModel)
+            .filter(CollectorRegistryModel.is_enabled == True)  # noqa: E712
+            .all()
+        )
+        results: list[dict] = []
+        for c in collectors:
+            try:
+                result = await self.run_collector(db, c.name, force=force)
+                results.append({"collector": c.name, **result})
+            except Exception as e:
+                results.append(
+                    {
+                        "collector": c.name,
+                        "status": "failed",
+                        "error": str(e),
+                    }
+                )
+        return results
+
+    # ------------------------------------------------------------------
+    # Internal helpers
+    # ------------------------------------------------------------------
+
+    def _get_last_sync(
+        self, db: Session, collector_name: str
+    ) -> datetime | None:
+        """Get the last successful sync time for a collector."""
+        reg = (
+            db.query(CollectorRegistryModel)
+            .filter(CollectorRegistryModel.name == collector_name)
+            .first()
+        )
+        if not reg:
+            return None
+        log = (
+            db.query(CollectionLog)
+            .filter(
+                CollectionLog.collector_id == reg.id,
+                CollectionLog.status == "success",
+            )
+            .order_by(CollectionLog.completed_at.desc())
+            .first()
+        )
+        return log.completed_at if log else None
+
+    def _upsert(
+        self,
+        db: Session,
+        table_name: str,
+        df: pd.DataFrame,
+        force: bool = False,
+    ) -> int:
+        """Insert or update rows into the target table.  Returns count."""
+        if df.empty:
+            return 0
+
+        table = DataCollectionBase.metadata.tables[table_name]
+        count = 0
+        for _, row in df.iterrows():
+            row_dict = row.to_dict()
+            # INSERT OR REPLACE (force) or INSERT OR IGNORE (incremental)
+            if force:
+                stmt = table.insert().prefix_with("OR REPLACE").values(**row_dict)
+            else:
+                stmt = table.insert().prefix_with("OR IGNORE").values(**row_dict)
+            db.execute(stmt)
+            count += 1
+        db.commit()
+        return count

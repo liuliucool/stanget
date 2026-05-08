@@ -25,10 +25,16 @@ class InsiderCollector(BaseCollector):
     async def collect(self, params: dict) -> pd.DataFrame:
         import akshare as ak
 
+        symbol = params["symbol"]
+
         def _fetch():
-            return ak.stock_hold_management_detail_em(
-                symbol=params["symbol"]
-            )
+            # This API takes no arguments; returns ALL insider trades.
+            # We must filter by symbol after fetching.
+            df = ak.stock_hold_management_detail_em()
+            if df is not None and not df.empty:
+                # Filter by symbol (column "代码")
+                df = df[df["代码"] == symbol]
+            return df
 
         return await asyncio.to_thread(_fetch)
 

@@ -40,13 +40,18 @@ class WeiboCollector(BaseCollector):
 
     async def collect(self, params: dict) -> pd.DataFrame:
         import akshare as ak
+        from datetime import datetime
 
         time_period = params.get("time_period", "CNHOUR12")
 
         def _fetch():
             return ak.stock_js_weibo_report(time_period=time_period)
 
-        return await asyncio.to_thread(_fetch)
+        df = await asyncio.to_thread(_fetch)
+        # API does not return date or mention_count; inject date
+        if df is not None and not df.empty:
+            df["date"] = datetime.now().strftime("%Y-%m-%d")
+        return df
 
     def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
         field_map = AKSHARE_FIELD_MAPS.get("stock_js_weibo_report", {})

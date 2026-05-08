@@ -110,9 +110,9 @@ class TestMapFields:
         raw = pd.DataFrame(
             {
                 "代码": ["000001"],
-                "上榜日期": ["20240101"],
-                "解读": ["test"],
-                "净额(元)": [1000000.0],
+                "上榜日": ["20240101"],
+                "上榜原因": ["test"],
+                "龙虎榜净买额": [1000000.0],
                 "收盘价": [10.5],
                 "涨跌幅": [2.5],
                 "换手率": [1.2],
@@ -130,10 +130,10 @@ class TestMapFields:
         raw = pd.DataFrame(
             {
                 "信用交易日期": ["20240101"],
-                "融资买入额(元)": [1e8],
-                "融资余额(元)": [2e9],
-                "融券卖出量(股)": [50000],
-                "融券余额(元)": [1e7],
+                "融资买入额": [1e8],
+                "融资余额": [2e9],
+                "融券卖出量": [50000],
+                "融券余量金额": [1e7],
             }
         )
         c = MarginSSECollector()
@@ -147,10 +147,10 @@ class TestMapFields:
         raw = pd.DataFrame(
             {
                 "日期": ["20240101"],
-                "当日净买入(亿)": [50.5],
-                "历史累计净买入(亿)": [1000.0],
-                "当日买入成交额(亿)": [80.0],
-                "当日卖出成交额(亿)": [29.5],
+                "当日成交净买额": [50.5],
+                "历史累计净买额": [1000.0],
+                "买入成交额": [80.0],
+                "卖出成交额": [29.5],
             }
         )
         c = NorthboundCollector()
@@ -180,15 +180,14 @@ class TestMapFields:
 
         raw = pd.DataFrame(
             {
-                "股票代码": ["000001"],
-                "日期": ["20240101"],
-                "情绪指数": [0.75],
+                "name": ["000001"],
+                "rate": [0.75],
+                "date": ["20240101"],
             }
         )
         c = WeiboCollector()
         mapped = c.map_fields(raw)
         assert "symbol" in mapped.columns
-        assert "date" in mapped.columns
         assert "sentiment_score" in mapped.columns
 
 

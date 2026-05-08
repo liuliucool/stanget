@@ -36,7 +36,13 @@ class MarginSZSECollector(BaseCollector):
         def _fetch():
             return ak.stock_margin_szse(date=params["date"])
 
-        df = await asyncio.to_thread(_fetch)
+        try:
+            df = await asyncio.to_thread(_fetch)
+        except (ValueError, KeyError, TypeError):
+            # stock_margin_szse may raise "Length mismatch" for some dates
+            return pd.DataFrame()
+        if df is None or df.empty:
+            return pd.DataFrame()
         df["market"] = "SZSE"
         return df
 

@@ -203,43 +203,48 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
         "换手率": "turnover_rate",
     },
     # ── 财务分析指标 ────────────────────────────────────────────────
+    # NOTE: Actual AKShare API returns English column names (SECURITY_CODE, etc.)
     "stock_financial_analysis_indicator_em": {
-        "摊薄每股收益(元)": "eps",
-        "加权净资产收益率(%)": "roe",
-        "每股净资产_调整后(元)": "book_value_per_share",
-        "营业总收入同比增长(%)": "revenue_yoy",
-        "净利润同比增长(%)": "net_profit_yoy",
-        "毛利率(%)": "gross_margin",
-        "净利率(%)": "net_margin",
-        "报告日期": "date",
-        "股票代码": "symbol",
+        "SECURITY_CODE": "symbol",
+        "REPORT_DATE": "date",
+        "EPSJB": "eps",
+        "ROEJQ": "roe",
+        "BPS": "book_value_per_share",
+        "TOTALOPERATEREVETZ": "revenue_yoy",
+        "PARENTNETPROFITTZ": "net_profit_yoy",
+        "XSMLL": "gross_margin",
+        "XSJLL": "net_margin",
     },
     # ── 资产负债表 ─────────────────────────────────────────────────
+    # NOTE: Actual AKShare API returns English column names
     "stock_balance_sheet_by_report_em": {
-        "股票代码": "symbol",
-        "报告日期": "date",
-        "资产总计(元)": "total_assets",
-        "负债合计(元)": "total_liabilities",
-        "所有者权益(或股东权益)合计(元)": "total_equity",
-        "商誉(元)": "goodwill",
-        "流动负债合计(元)": "current_liabilities",
-        "流动资产合计(元)": "current_assets",
+        "SECURITY_CODE": "symbol",
+        "REPORT_DATE": "date",
+        "TOTAL_ASSETS": "total_assets",
+        "TOTAL_LIABILITIES": "total_liabilities",
+        "TOTAL_EQUITY": "total_equity",
+        "TOTAL_CURRENT_ASSETS": "current_assets",
+        "TOTAL_CURRENT_LIAB": "current_liabilities",
+        "GOODWILL": "goodwill",
     },
     # ── 现金流量表 ─────────────────────────────────────────────────
+    # NOTE: Actual AKShare API returns English column names
     "stock_cash_flow_sheet_by_report_em": {
-        "股票代码": "symbol",
-        "报告日期": "date",
-        "经营活动产生的现金流量净额(元)": "operating_cashflow",
-        "投资活动产生的现金流量净额(元)": "investing_cashflow",
-        "筹资活动产生的现金流量净额(元)": "financing_cashflow",
+        "SECURITY_CODE": "symbol",
+        "REPORT_DATE": "date",
+        "NETCASH_OPERATE": "operating_cashflow",
+        "NETCASH_INVEST": "investing_cashflow",
+        "NETCASH_FINANCE": "financing_cashflow",
     },
     # ── 利润表 ─────────────────────────────────────────────────────
+    # NOTE: Actual AKShare API returns English column names
     "stock_profit_sheet_by_report_em": {
-        "股票代码": "symbol",
-        "报告日期": "date",
-        "营业总收入(元)": "revenue",
-        "净利润(元)": "net_profit",
-        "扣非净利润(元)": "deducted_net_profit",
+        "SECURITY_CODE": "symbol",
+        "REPORT_DATE": "date",
+        "TOTAL_OPERATE_INCOME": "revenue",
+        "PARENT_NETPROFIT": "net_profit",
+        "DEDUCT_PARENT_NETPROFIT": "deducted_net_profit",
+        "BASIC_EPS": "eps",
     },
     # ── 新闻 ───────────────────────────────────────────────────────
     "stock_news_em": {
@@ -251,68 +256,71 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
         "新闻链接": "url",
     },
     # ── 董监高持股变动 ─────────────────────────────────────────────
+    # NOTE: This API takes NO arguments; returns all data. Collector must
+    # filter by symbol after fetching. Actual columns are Chinese.
     "stock_hold_management_detail_em": {
-        "股票代码": "symbol",
-        "股东名称": "insider_name",
+        "代码": "symbol",
+        "董监高人员姓名": "insider_name",
         "职务": "role",
-        "变动股数(股)": "quantity",
-        "成交均价(元)": "price",
-        "变动日期": "transaction_date",
-        "变动后持股数(股)": "holding_after",
-        "增减": "transaction_type",
+        "变动股数": "quantity",
+        "成交均价": "price",
+        "日期": "transaction_date",
+        "结束后持有": "holding_after",
+        "变动原因": "transaction_type",
     },
     # ── 龙虎榜 ─────────────────────────────────────────────────────
     "stock_lhb_detail_em": {
         "代码": "symbol",
-        "上榜日期": "date",
-        "解读": "reason",
-        "净额(元)": "net_buy_amount",
+        "上榜日": "date",
+        "上榜原因": "reason",
+        "龙虎榜净买额": "net_buy_amount",
     },
     # ── 融资融券（沪市） ───────────────────────────────────────────
     "stock_margin_sse": {
         "信用交易日期": "date",
-        "融资买入额(元)": "margin_buy",
-        "融资余额(元)": "margin_balance",
-        "融券卖出量(股)": "short_sell",
-        "融券余额(元)": "short_balance",
+        "融资买入额": "margin_buy",
+        "融资余额": "margin_balance",
+        "融券卖出量": "short_sell",
+        "融券余量金额": "short_balance",
     },
     # ── 融资融券（深市） ───────────────────────────────────────────
+    # NOTE: This API may return "Length mismatch" error. Skip if so.
     "stock_margin_szse": {
         "日期": "date",
-        "融资买入额(元)": "margin_buy",
-        "融资余额(元)": "margin_balance",
-        "融券卖出量(股)": "short_sell",
-        "融券余额(元)": "short_balance",
+        "融资买入额": "margin_buy",
+        "融资余额": "margin_balance",
+        "融券卖出量": "short_sell",
+        "融券余量金额": "short_balance",
     },
     # ── 北向资金 ───────────────────────────────────────────────────
     "stock_hsgt_hist_em": {
         "日期": "date",
-        "当日净买入(亿)": "net_buy",
-        "历史累计净买入(亿)": "cumulative_net_buy",
+        "当日成交净买额": "net_buy",
+        "历史累计净买额": "cumulative_net_buy",
     },
     # ── 大宗交易 ───────────────────────────────────────────────────
     "stock_dzjy_mrmx": {
         "证券代码": "symbol",
         "交易日期": "date",
-        "成交价(元)": "price",
-        "收盘价(元)": "close_price",
-        "折溢率(%)": "premium_rate",
-        "成交量(万股)": "volume",
+        "成交价": "price",
+        "收盘价": "close_price",
+        "折溢率": "premium_rate",
+        "成交量": "volume",
         "买方营业部": "buyer",
         "卖方营业部": "seller",
     },
     # ── 股权质押 ───────────────────────────────────────────────────
     "stock_gpzy_pledge_ratio_em": {
         "股票代码": "symbol",
-        "质押比例(%)": "pledge_ratio",
-        "质押股数(万股)": "pledge_shares",
+        "质押比例": "pledge_ratio",
+        "质押股数": "pledge_shares",
     },
     # ── 机构持仓 ───────────────────────────────────────────────────
+    # NOTE: date is NOT in API output. Collector must inject it from params.
     "stock_institute_hold": {
-        "股票代码": "symbol",
-        "截止日期": "date",
-        "基金持股比例(%)": "fund_holding_ratio",
-        "机构数量": "institution_count",
+        "证券代码": "symbol",
+        "持股比例": "fund_holding_ratio",
+        "机构数": "institution_count",
     },
     # ── 行业板块 ───────────────────────────────────────────────────
     "stock_board_industry_name_em": {
@@ -323,16 +331,17 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     },
     # ── 分红 ───────────────────────────────────────────────────────
     "stock_fhps_em": {
-        "股票代码": "symbol",
-        "报告日期": "year",
-        "每股派息(税前)(元)": "dividend_per_share",
-        "股息率(%)": "dividend_yield",
+        "代码": "symbol",
+        "预案公告日": "year",
+        "现金分红-现金分红比例": "dividend_per_share",
+        "现金分红-股息率": "dividend_yield",
         "除权除息日": "ex_dividend_date",
     },
     # ── 微博情绪 ───────────────────────────────────────────────────
+    # NOTE: date and mention_count are NOT in API output.
+    # Collector must inject date from params.
     "stock_js_weibo_report": {
-        "股票代码": "symbol",
-        "日期": "date",
-        "情绪指数": "sentiment_score",
+        "name": "symbol",
+        "rate": "sentiment_score",
     },
 }

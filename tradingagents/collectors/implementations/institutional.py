@@ -32,10 +32,26 @@ class InstitutionalCollector(BaseCollector):
     async def collect(self, params: dict) -> pd.DataFrame:
         import akshare as ak
 
-        def _fetch():
-            return ak.stock_institute_hold(symbol=params["symbol"])
+        period_code = params["symbol"]  # e.g. "20241" = 2024 Q1
 
-        return await asyncio.to_thread(_fetch)
+        def _fetch():
+            return ak.stock_institute_hold(symbol=period_code)
+
+        df = await asyncio.to_thread(_fetch)
+        # API does not return a date column; inject from params.
+        # Period codes: 1=Q1(03-31), 2=Q2(06-30), 3=Q3(09-30), 4=Q4(12-31)
+        if df is not None and not df.empty:
+            df["date"] = self._period_code_to_date(period_code)
+        return df
+
+    @staticmethod
+    def _period_code_to_date(code: str) -> str:
+        """Convert period code like '20241' to report date like '2024-03-31'."""
+        code = str(code)
+        year = code[:4]
+        quarter = code[4] if len(code) > 4 else "1"
+        q_map = {"1": "03-31", "2": "06-30", "3": "09-30", "4": "12-31"}
+        return f"{year}-{q_map.get(quarter, '03-31')}"
 
     def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
         field_map = AKSHARE_FIELD_MAPS.get("stock_institute_hold", {})

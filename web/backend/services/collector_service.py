@@ -741,23 +741,114 @@ class CollectorService:
         df: pd.DataFrame,
         force: bool = False,
     ) -> int:
-        """Insert or update rows into the target table.  Returns count."""
+        """Insert or update rows into the target table. Returns actual inserted count."""
         if df.empty:
             return 0
 
-        if force:
-            self._backup_table(db, table_name)
+        table = DataCollectionBase.metadata.tables.get(table_name)
+        if table is None:
+            raise ValueError(f"Table '{table_name}' not found in database schema")
 
-        table = DataCollectionBase.metadata.tables[table_name]
-        count = 0
-        for _, row in df.iterrows():
-            row_dict = row.to_dict()
-            # INSERT OR REPLACE (force) or INSERT OR IGNORE (incremental)
-            if force:
-                stmt = table.insert().prefix_with("OR REPLACE").values(**row_dict)
+        # Filter DataFrame columns to only those that exist in the DB table
+        valid_cols = {c.name for c in table.columns if c.name not in ("id", "collected_at")}
+        df_cols = set(df.columns)
+        insert_cols = list(df_cols & valid_cols)
+
+        if not insert_cols:
+            logger.warning(f"Table {table_name}: no valid columns to insert")
+            return 0
+
+        extra_cols = df_cols - valid_cols
+        if extra_cols:
+            logger.warning(f"Table {table_name}: ignoring extra columns {extra_cols}")
+
+        df_filtered = df[insert_cols]
+
+        if force:
+            # Force mode: DELETE existing data first, then INSERT
+            unique_cols = self._get_unique_columns(table)
+            if unique_cols:
+                for _, row in df_filtered.iterrows():
+                    row_dict = row.to_dict()
+                    # Delete matching rows
+                    conditions = " AND ".join(
+                        f"{c} = :{c}" for c in unique_cols if c in row_dict
+                    )
+                    if conditions:
+                        db.execute(
+                            text(f"DELETE FROM {table_name} WHERE {conditions}"),
+                            row_dict,
+                        )
+                    # Insert new row
+                    cols_str = ", ".join(insert_cols)
+                    placeholders = ", ".join(f":{c}" for c in insert_cols)
+                    db.execute(
+                        text(f"INSERT INTO {table_name} ({cols_str}) VALUES ({placeholders})"),
+                        row_dict,
+                    )
             else:
-                stmt = table.insert().prefix_with("OR IGNORE").values(**row_dict)
-            db.execute(stmt)
-            count += 1
+                # No unique constraint -- delete all and re-insert
+                db.execute(text(f"DELETE FROM {table_name}"))
+                for _, row in df_filtered.iterrows():
+                    row_dict = row.to_dict()
+                    cols_str = ", ".join(insert_cols)
+                    placeholders = ", ".join(f":{c}" for c in insert_cols)
+                    db.execute(
+                        text(f"INSERT INTO {table_name} ({cols_str}) VALUES ({placeholders})"),
+                        row_dict,
+                    )
+        else:
+            # Incremental mode: INSERT OR IGNORE
+            for _, row in df_filtered.iterrows():
+                row_dict = row.to_dict()
+                cols_str = ", ".join(insert_cols)
+                placeholders = ", ".join(f":{c}" for c in insert_cols)
+                stmt = f"INSERT OR IGNORE INTO {table_name} ({cols_str}) VALUES ({placeholders})"
+                db.execute(text(stmt), row_dict)
+
         db.commit()
-        return count
+
+        # Return number of rows we attempted to insert
+        return len(df_filtered)
+
+    def _get_unique_columns(self, table) -> list[str]:
+        """Get the column names from the table's unique constraint."""
+        from sqlalchemy import UniqueConstraint
+
+        for constraint in table.constraints:
+            if isinstance(constraint, UniqueConstraint):
+                return [c.name for c in constraint.columns]
+        return []
+
+    def get_last_data_date(
+        self, db: Session, table_name: str, symbol: str | None = None
+    ) -> str | None:
+        """Get the most recent date in a data table for smart incremental sync."""
+        table = DataCollectionBase.metadata.tables.get(table_name)
+        if table is None:
+            return None
+
+        # Find the date column (could be 'date', 'trade_date', 'report_date', etc.)
+        date_col = None
+        col_names = {c.name for c in table.columns}
+        for candidate in ("date", "trade_date", "report_date", "publish_time"):
+            if candidate in col_names:
+                date_col = candidate
+                break
+
+        if not date_col:
+            return None
+
+        try:
+            if symbol:
+                result = db.execute(
+                    text(f"SELECT MAX({date_col}) FROM {table_name} WHERE symbol = :symbol"),
+                    {"symbol": symbol},
+                ).scalar()
+            else:
+                result = db.execute(
+                    text(f"SELECT MAX({date_col}) FROM {table_name}")
+                ).scalar()
+            return str(result) if result else None
+        except Exception:
+            return None

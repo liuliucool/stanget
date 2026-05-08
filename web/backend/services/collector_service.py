@@ -756,9 +756,9 @@ class CollectorService:
         # Filter DataFrame columns to only those that exist in the DB table
         valid_cols = {c.name for c in table.columns if c.name not in ("id", "collected_at")}
         df_cols = set(df.columns)
-        insert_cols = list(df_cols & valid_cols)
+        data_cols = list(df_cols & valid_cols)
 
-        if not insert_cols:
+        if not data_cols:
             logger.warning(f"Table {table_name}: no valid columns to insert")
             return 0
 
@@ -766,14 +766,22 @@ class CollectorService:
         if extra_cols:
             logger.warning(f"Table {table_name}: ignoring extra columns {extra_cols}")
 
-        df_filtered = df[insert_cols]
+        df_filtered = df[data_cols]
+
+        # SQL insert columns include collected_at if the table has it
+        has_collected_at = "collected_at" in {c.name for c in table.columns}
+        insert_cols = data_cols + (["collected_at"] if has_collected_at else [])
 
         if force:
             # Force mode: DELETE existing data first, then INSERT
+            from datetime import datetime
+            now = datetime.utcnow().isoformat()
             unique_cols = self._get_unique_columns(table)
             if unique_cols:
                 for _, row in df_filtered.iterrows():
                     row_dict = row.to_dict()
+                    if "collected_at" in insert_cols and "collected_at" not in row_dict:
+                        row_dict["collected_at"] = now
                     # Delete matching rows
                     conditions = " AND ".join(
                         f"{c} = :{c}" for c in unique_cols if c in row_dict
@@ -795,6 +803,8 @@ class CollectorService:
                 db.execute(text(f"DELETE FROM {table_name}"))
                 for _, row in df_filtered.iterrows():
                     row_dict = row.to_dict()
+                    if "collected_at" in insert_cols and "collected_at" not in row_dict:
+                        row_dict["collected_at"] = now
                     cols_str = ", ".join(insert_cols)
                     placeholders = ", ".join(f":{c}" for c in insert_cols)
                     db.execute(
@@ -803,8 +813,13 @@ class CollectorService:
                     )
         else:
             # Incremental mode: INSERT OR IGNORE
+            from datetime import datetime
+            now = datetime.utcnow().isoformat()
             for _, row in df_filtered.iterrows():
                 row_dict = row.to_dict()
+                # Add collected_at if needed
+                if "collected_at" in insert_cols and "collected_at" not in row_dict:
+                    row_dict["collected_at"] = now
                 cols_str = ", ".join(insert_cols)
                 placeholders = ", ".join(f":{c}" for c in insert_cols)
                 stmt = f"INSERT OR IGNORE INTO {table_name} ({cols_str}) VALUES ({placeholders})"

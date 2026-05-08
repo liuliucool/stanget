@@ -148,6 +148,45 @@ async def reset_config(
 
 
 # ---------------------------------------------------------------------------
+# Backup management (must be before /{name} to avoid route conflict)
+# ---------------------------------------------------------------------------
+
+
+@router.get("/backups")
+async def list_backups(
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """List all backup tables."""
+    return service.list_backups(db)
+
+
+@router.post("/{table}/restore")
+async def restore_backup(
+    table: str,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Restore a table from its backup."""
+    try:
+        count = service.restore_backup(db, table)
+        return {"restored": count}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.delete("/backups/{table}")
+async def delete_backup(
+    table: str,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Delete a backup table."""
+    service.delete_backup(db, table)
+    return {"deleted": table}
+
+
+# ---------------------------------------------------------------------------
 # Collector detail
 # ---------------------------------------------------------------------------
 
@@ -365,42 +404,3 @@ async def toggle_collector(
         "name": reg.name,
         "is_enabled": reg.is_enabled,
     }
-
-
-# ---------------------------------------------------------------------------
-# Backup management
-# ---------------------------------------------------------------------------
-
-
-@router.get("/backups")
-async def list_backups(
-    current_user: User = Depends(require_admin),
-    db: Session = Depends(get_db),
-):
-    """List all backup tables."""
-    return service.list_backups(db)
-
-
-@router.post("/{table}/restore")
-async def restore_backup(
-    table: str,
-    current_user: User = Depends(require_admin),
-    db: Session = Depends(get_db),
-):
-    """Restore a table from its backup."""
-    try:
-        count = service.restore_backup(db, table)
-        return {"restored": count}
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-
-@router.delete("/backups/{table}")
-async def delete_backup(
-    table: str,
-    current_user: User = Depends(require_admin),
-    db: Session = Depends(get_db),
-):
-    """Delete a backup table."""
-    service.delete_backup(db, table)
-    return {"deleted": table}

@@ -16,6 +16,7 @@ const menuItems = [
 ]
 
 const adminItems = [
+  { path: '/admin/collectors', icon: 'Download', label: '数据采集' },
   { path: '/admin/config', icon: 'Setting', label: '系统配置' },
   { path: '/admin/users', icon: 'User', label: '用户管理' },
 ]

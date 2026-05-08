@@ -464,9 +464,16 @@ class CollectorService:
             _running_collectors.discard(name)
 
     async def run_all(
-        self, db: Session, force: bool = False
+        self, db: Session, force: bool = False, progress_callback=None
     ) -> list[dict]:
-        """Run all enabled collectors sequentially."""
+        """Run all enabled collectors sequentially.
+
+        For collectors that have a 'symbol' parameter (individual-stock),
+        uses batch mode to collect all A-share stocks.
+        For market-level collectors (no 'symbol' param), runs directly.
+        """
+        from tradingagents.collectors.registry import registry as collector_registry
+
         collectors = (
             db.query(CollectorRegistryModel)
             .filter(CollectorRegistryModel.is_enabled == True)  # noqa: E712
@@ -480,7 +487,19 @@ class CollectorService:
                 )
                 continue
             try:
-                result = await self.run_collector(db, c.name, force=force)
+                # Check if this is a per-stock collector
+                collector_cls = collector_registry.get(c.name)
+                collector = collector_cls()
+                has_symbol = "symbol" in collector.params_schema
+
+                if has_symbol:
+                    # Batch mode for per-stock collectors
+                    result = await self.run_collector_batch(
+                        db, c.name, force=force, progress_callback=progress_callback
+                    )
+                else:
+                    # Direct mode for market-level collectors
+                    result = await self.run_collector(db, c.name, force=force)
                 results.append({"collector": c.name, **result})
             except Exception as e:
                 results.append(

@@ -238,8 +238,8 @@ async def run_all(
     current_user: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    """Run all enabled collectors."""
-    return await service.run_all(db, body.force)
+    """Run all enabled collectors. Per-stock collectors use batch mode."""
+    return await service.run_all(db, body.force, progress_callback=broadcast_collection_event)
 
 
 # ---------------------------------------------------------------------------

@@ -9,6 +9,24 @@ from datetime import datetime
 import pandas as pd
 
 
+def ensure_exchange_suffix(symbol: str) -> str:
+    """Ensure symbol has an exchange suffix (.SH/.SZ/.BJ).
+
+    Some AKShare APIs require the full symbol with exchange suffix.
+    Infers the exchange from the stock code prefix if missing.
+    """
+    if "." in symbol:
+        return symbol
+    code = symbol.strip()
+    if code.startswith("6"):
+        return f"{code}.SH"
+    elif code.startswith(("0", "3")):
+        return f"{code}.SZ"
+    elif code.startswith(("4", "8")):
+        return f"{code}.BJ"
+    return symbol
+
+
 class ValidationResult:
     """Accumulates errors and warnings produced during data validation.
 
@@ -105,16 +123,36 @@ class BaseCollector(ABC):
         """Execute collection with rate limiting. No retry -- AKShare handles
         that internally.  This is the method the service layer should call.
         """
-        self._current_params = params
+        self._current_params = dict(params)
+        # Auto-add exchange suffix for AKShare APIs that need it
+        if "symbol" in self._current_params:
+            self._current_params["symbol"] = ensure_exchange_suffix(
+                self._current_params["symbol"]
+            )
         await asyncio.sleep(self.rate_limit)
-        return await self.collect(params)
+        try:
+            result = await self.collect(self._current_params)
+        except (TypeError, KeyError):
+            # AKShare raises TypeError/KeyError when API returns None for
+            # stocks with no data (e.g., stock_financial_analysis_indicator_em
+            # for delisted stocks). Treat as "no data" rather than error.
+            return pd.DataFrame()
+        if result is None:
+            return pd.DataFrame()
+        return result
 
     async def execute_incremental(
         self, params: dict, last_sync: datetime | None
     ) -> pd.DataFrame:
         """Execute incremental collection with rate limiting."""
         await asyncio.sleep(self.rate_limit)
-        return await self.collect_incremental(params, last_sync)
+        try:
+            result = await self.collect_incremental(params, last_sync)
+        except (TypeError, KeyError):
+            return pd.DataFrame()
+        if result is None:
+            return pd.DataFrame()
+        return result
 
     # ------------------------------------------------------------------
     # Default implementations

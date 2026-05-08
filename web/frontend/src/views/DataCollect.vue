@@ -53,8 +53,10 @@ const configTarget = ref<Collector | null>(null)
 const configParams = ref<Record<string, any>>({})
 const configRunning = ref(false)
 
-// Batch mode
-const batchMode = ref(false)
+// Stock search
+const stockSearchResults = ref<Array<{symbol: string, name: string, market: string}>>([])
+const stockSearchLoading = ref(false)
+let stockSearchTimer: ReturnType<typeof setTimeout> | null = null
 
 // Sync suggestions
 const suggestions = ref<any[]>([])
@@ -93,9 +95,9 @@ const filteredCollectors = computed(() => {
   return collectors.value.filter(c => c.category === activeTab.value)
 })
 
-const hasSymbolParam = computed(() => {
-  return configTarget.value?.params_schema && 'symbol' in configTarget.value.params_schema
-})
+function isPerStockCollector(collector: any): boolean {
+  return collector?.params_schema && 'symbol' in collector.params_schema
+}
 
 const statsCards = computed(() => [
   { label: '采集器总数', value: collectors.value.length, sub: `启用: ${collectors.value.filter(c => c.enabled).length}` },
@@ -157,11 +159,29 @@ async function fetchConfigs() {
 async function runCollector(name: string, force = false) {
   runningMap.value[name] = true
   try {
-    await api.post(`/collectors/${name}/run`, { force, params: {} })
-    ElMessage.success(`${name} 采集完成`)
+    const collector = collectors.value.find(c => c.name === name)
+    if (isPerStockCollector(collector)) {
+      await api.post(`/collectors/${name}/run-batch`, { params: {}, force })
+    } else {
+      await api.post(`/collectors/${name}/run`, { force, params: {} })
+    }
+    ElMessage.success(`${name} 同步完成`)
     await refreshAll()
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || `${name} 采集失败`)
+    ElMessage.error(e.response?.data?.detail || `${name} 同步失败`)
+  } finally {
+    runningMap.value[name] = false
+  }
+}
+
+async function runCollectorBatchForce(name: string) {
+  runningMap.value[name] = true
+  try {
+    await api.post(`/collectors/${name}/run-batch`, { params: {}, force: true })
+    ElMessage.success(`${name} 全市场覆盖同步完成`)
+    await refreshAll()
+  } catch (e: any) {
+    ElMessage.error(e.response?.data?.detail || `${name} 全市场覆盖同步失败`)
   } finally {
     runningMap.value[name] = false
   }
@@ -184,7 +204,7 @@ async function submitConfig(force: boolean) {
   if (!configTarget.value) return
   configRunning.value = true
   try {
-    if (batchMode.value && hasSymbolParam.value) {
+    if (isPerStockCollector(configTarget.value)) {
       const { data } = await api.post(`/collectors/${configTarget.value.name}/run-batch`, { params: configParams.value, force })
       ElMessage.success(`批量采集已启动，共 ${data.total} 只股票`)
     } else {
@@ -320,14 +340,40 @@ function formatRecords(n: number | null) {
 
 function openConfig(collector: Collector) {
   configTarget.value = collector
-  batchMode.value = false
   // Build default param values from schema
   const defaults: Record<string, any> = {}
   for (const [key, schema] of Object.entries(collector.params_schema || {})) {
     defaults[key] = schema.default ?? ''
   }
   configParams.value = defaults
+  stockSearchResults.value = []
   configDialogVisible.value = true
+}
+
+async function searchStock(query: string, cb: (results: any[]) => void) {
+  if (!query) {
+    stockSearchResults.value = []
+    cb([])
+    return
+  }
+  if (stockSearchTimer) clearTimeout(stockSearchTimer)
+  stockSearchTimer = setTimeout(async () => {
+    stockSearchLoading.value = true
+    try {
+      const { data } = await api.get('/collectors/stock-search', { params: { q: query } })
+      stockSearchResults.value = data
+      cb(data)
+    } catch {
+      stockSearchResults.value = []
+      cb([])
+    } finally {
+      stockSearchLoading.value = false
+    }
+  }, 300)
+}
+
+function onStockSelect(item: {symbol: string, name: string}) {
+  configParams.value.symbol = item.symbol
 }
 
 async function refreshAll() {
@@ -500,13 +546,35 @@ onUnmounted(() => {
               {{ formatRecords(row.last_count) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="220" fixed="right">
+          <el-table-column label="操作" width="320" fixed="right">
             <template #default="{ row }">
-              <el-button v-if="collectorProgress[row.name]" size="small" type="danger" plain
-                         @click="cancelCollector(row.name)">终止</el-button>
-              <el-button v-else size="small" type="primary" :loading="runningMap[row.name]"
-                         @click="runCollector(row.name)">采集</el-button>
-              <el-button size="small" @click="openConfig(row)">配置</el-button>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <template v-if="isPerStockCollector(row)">
+                  <el-button size="small" type="success" plain
+                             @click="runCollector(row.name, false)" :loading="runningMap[row.name]">
+                    全市场增量同步
+                  </el-button>
+                  <el-button size="small" type="primary" plain @click="openConfig(row)">
+                    自定义同步
+                  </el-button>
+                  <el-button size="small" type="danger" plain
+                             @click="runCollectorBatchForce(row.name)" :loading="runningMap[row.name]">
+                    全市场覆盖同步
+                  </el-button>
+                </template>
+                <template v-else>
+                  <el-button size="small" type="success" plain
+                             @click="runCollector(row.name, false)" :loading="runningMap[row.name]">
+                    增量同步
+                  </el-button>
+                  <el-button size="small" type="danger" plain
+                             @click="runCollector(row.name, true)" :loading="runningMap[row.name]">
+                    覆盖同步
+                  </el-button>
+                </template>
+                <el-button v-if="collectorProgress[row.name]" size="small" type="warning" plain
+                           @click="cancelCollector(row.name)">终止</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -647,65 +715,66 @@ onUnmounted(() => {
     </el-tabs>
 
     <!-- Config Dialog -->
-    <el-dialog
-      v-model="configDialogVisible"
-      :title="configTarget ? `${configTarget.name} - 配置` : '配置'"
-      width="90%"
-      :close-on-click-modal="false"
-    >
+    <el-dialog v-model="configDialogVisible" title="自定义同步" width="500px"
+               :close-on-click-modal="false">
       <div v-if="configTarget">
-        <p v-if="configTarget.description" style="color:#8b949e;margin-bottom:16px;">{{ configTarget.description }}</p>
+        <div style="color:#8b949e;margin-bottom:16px;">
+          {{ configTarget.display_name }} — {{ configTarget.description }}
+        </div>
+
+        <!-- Dynamic params -->
         <el-form label-position="top">
-          <!-- Batch mode toggle -->
-          <el-form-item v-if="hasSymbolParam" label="采集模式">
-            <el-radio-group v-model="batchMode">
-              <el-radio :value="false">单股采集</el-radio>
-              <el-radio :value="true">全市场批量采集</el-radio>
-            </el-radio-group>
-          </el-form-item>
-          <!-- Batch warning -->
-          <div v-if="batchMode" style="background:#1c2128;border:1px solid #30363d;padding:12px;border-radius:6px;margin-bottom:16px;">
-            <span style="color:#f0883e;">将采集全市场所有A股数据，耗时较长，请耐心等待</span>
-          </div>
-          <!-- Param fields (skip symbol when batch mode is on) -->
-          <el-form-item
-            v-for="(schema, key) in configTarget.params_schema"
-            :key="key"
-            :label="schema.description || String(key)"
-            v-show="!(batchMode && key === 'symbol')"
-          >
-            <!-- Enum -> el-select -->
-            <el-select
-              v-if="schema.enum"
-              v-model="configParams[key]"
-              style="width:100%;"
-              :placeholder="'请选择'"
-            >
-              <el-option v-for="opt in schema.enum" :key="opt" :label="opt" :value="opt" />
-            </el-select>
-            <!-- String -> el-input -->
-            <el-input
-              v-else
-              v-model="configParams[key]"
-              :placeholder="schema.default != null ? String(schema.default) : ''"
-            />
-          </el-form-item>
-        </el-form>
-        <el-alert
-          type="warning"
-          :closable="false"
-          show-icon
-          style="margin-top:12px;background:#1c1917;border-color:#92400e;"
-        >
-          <template #title>
-            <span style="color:#fbbf24;">强制同步会覆盖已有数据</span>
+          <template v-for="(schema, key) in configTarget.params_schema" :key="key">
+            <!-- Symbol field: autocomplete -->
+            <el-form-item v-if="key === 'symbol'" :label="schema.description || key">
+              <el-autocomplete
+                v-model="configParams[key]"
+                :fetch-suggestions="searchStock"
+                :loading="stockSearchLoading"
+                placeholder="输入股票代码或名称（如 600519 或 贵州茅台）"
+                style="width:100%;"
+                @select="onStockSelect"
+                value-key="symbol"
+              >
+                <template #default="{ item }">
+                  <div style="display:flex;justify-content:space-between;">
+                    <span style="color:#c9d1d9;">{{ item.symbol }}</span>
+                    <span style="color:#8b949e;">{{ item.name }}</span>
+                  </div>
+                </template>
+              </el-autocomplete>
+            </el-form-item>
+
+            <!-- Enum field: select -->
+            <el-form-item v-else-if="schema.enum" :label="schema.description || key">
+              <el-select v-model="configParams[key]" style="width:100%;">
+                <el-option v-for="opt in schema.enum" :key="opt" :label="opt" :value="opt" />
+              </el-select>
+            </el-form-item>
+
+            <!-- String field: input -->
+            <el-form-item v-else :label="schema.description || key">
+              <el-input v-model="configParams[key]" :placeholder="schema.default || ''" />
+            </el-form-item>
           </template>
-        </el-alert>
+        </el-form>
+
+        <!-- Warning for force sync -->
+        <div style="background:#1c2128;border:1px solid #30363d;padding:12px;border-radius:6px;margin-top:12px;">
+          <span style="color:#8b949e;font-size:12px;">覆盖同步会先备份已有数据，然后全量替换</span>
+        </div>
       </div>
+
       <template #footer>
-        <el-button @click="configDialogVisible = false">取消</el-button>
-        <el-button type="warning" :loading="configRunning" @click="submitConfig(false)">增量同步</el-button>
-        <el-button type="danger" :loading="configRunning" @click="submitConfig(true)">强制全量同步</el-button>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <el-button @click="configDialogVisible = false">取消</el-button>
+          <el-button type="primary" :loading="configRunning" @click="submitConfig(false)">
+            自定义同步（增量）
+          </el-button>
+          <el-button type="danger" :loading="configRunning" @click="submitConfig(true)">
+            自定义同步（覆盖）
+          </el-button>
+        </div>
       </template>
     </el-dialog>
   </div>

@@ -7,6 +7,8 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from tradingagents.dataflows.db_models import StockList
+
 from ..auth import require_admin
 from ..database import get_db
 from ..models import User
@@ -68,6 +70,20 @@ async def get_stats(
 ):
     """Return data table statistics."""
     return service.get_data_stats(db)
+
+
+@router.get("/stock-search")
+async def stock_search(
+    q: str = Query(..., min_length=1, description="搜索关键词（代码或名称）"),
+    limit: int = Query(20, ge=1, le=100),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Fuzzy search stock list by code or name."""
+    results = db.query(StockList).filter(
+        (StockList.symbol.contains(q)) | (StockList.name.contains(q))
+    ).limit(limit).all()
+    return [{"symbol": r.symbol, "name": r.name, "market": r.market} for r in results]
 
 
 @router.get("/logs", response_model=list[CollectionLogResponse])

@@ -160,11 +160,13 @@ class CollectorService:
 
     def get_data_stats(self, db: Session) -> dict:
         """Return stats for each data table."""
+        db.rollback()  # Clear any stale transaction state
         tables = DataCollectionBase.metadata.tables
         stats: list[dict] = []
         total_records = 0
+        skip = {"collector_registry", "collection_log", "collector_config"}
         for table_name in tables:
-            if table_name in ("collector_registry", "collection_log"):
+            if table_name in skip:
                 continue
             try:
                 count = db.execute(
@@ -176,11 +178,15 @@ class CollectorService:
                         " ORDER BY collected_at DESC LIMIT 1"
                     )
                 ).scalar()
+                # Handle both datetime objects and string timestamps
+                last_str = None
+                if last:
+                    last_str = last.isoformat() if hasattr(last, 'isoformat') else str(last)
                 stats.append(
                     {
                         "table": table_name,
                         "count": count,
-                        "last_updated": last.isoformat() if last else None,
+                        "last_updated": last_str,
                     }
                 )
                 total_records += count

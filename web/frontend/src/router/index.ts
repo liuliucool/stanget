@@ -16,6 +16,7 @@ const routes = [
       { path: 'compare', name: 'Compare', component: () => import('../views/Compare.vue') },
       { path: 'admin/config', name: 'SystemConfig', component: () => import('../views/SystemConfig.vue'), meta: { admin: true } },
       { path: 'admin/users', name: 'UserManage', component: () => import('../views/UserManage.vue'), meta: { admin: true } },
+      { path: 'admin/collectors', name: 'DataCollect', component: () => import('../views/DataCollect.vue'), meta: { admin: true } },
     ],
   },
 ]

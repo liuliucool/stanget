@@ -35,6 +35,10 @@ from .akshare_data import (
     get_akshare_insider_transactions,
     AKShareError,
 )
+from .sqlite_store import SQLiteStore, DataNotFoundError, DataStaleError
+
+# Singleton instance for sqlite vendor
+_sqlite_store = SQLiteStore()
 
 # Configuration and routing logic
 from .config import get_config
@@ -73,6 +77,7 @@ TOOLS_CATEGORIES = {
 }
 
 VENDOR_LIST = [
+    "sqlite",
     "yfinance",
     "alpha_vantage",
     "akshare",
@@ -82,49 +87,58 @@ VENDOR_LIST = [
 VENDOR_METHODS = {
     # core_stock_apis
     "get_stock_data": {
+        "sqlite": _sqlite_store.get_stock_data,
         "alpha_vantage": get_alpha_vantage_stock,
         "yfinance": get_YFin_data_online,
         "akshare": get_akshare_stock_data,
     },
     # technical_indicators
     "get_indicators": {
+        "sqlite": _sqlite_store.get_indicators,
         "alpha_vantage": get_alpha_vantage_indicator,
         "yfinance": get_stock_stats_indicators_window,
         "akshare": get_akshare_indicators,
     },
     # fundamental_data
     "get_fundamentals": {
+        "sqlite": _sqlite_store.get_fundamentals,
         "alpha_vantage": get_alpha_vantage_fundamentals,
         "yfinance": get_yfinance_fundamentals,
         "akshare": get_akshare_fundamentals,
     },
     "get_balance_sheet": {
+        "sqlite": _sqlite_store.get_balance_sheet,
         "alpha_vantage": get_alpha_vantage_balance_sheet,
         "yfinance": get_yfinance_balance_sheet,
         "akshare": get_akshare_balance_sheet,
     },
     "get_cashflow": {
+        "sqlite": _sqlite_store.get_cashflow,
         "alpha_vantage": get_alpha_vantage_cashflow,
         "yfinance": get_yfinance_cashflow,
         "akshare": get_akshare_cashflow,
     },
     "get_income_statement": {
+        "sqlite": _sqlite_store.get_income_statement,
         "alpha_vantage": get_alpha_vantage_income_statement,
         "yfinance": get_yfinance_income_statement,
         "akshare": get_akshare_income_statement,
     },
     # news_data
     "get_news": {
+        "sqlite": _sqlite_store.get_news,
         "alpha_vantage": get_alpha_vantage_news,
         "yfinance": get_news_yfinance,
         "akshare": get_akshare_news,
     },
     "get_global_news": {
+        "sqlite": _sqlite_store.get_global_news,
         "yfinance": get_global_news_yfinance,
         "alpha_vantage": get_alpha_vantage_global_news,
         "akshare": get_akshare_global_news,
     },
     "get_insider_transactions": {
+        "sqlite": _sqlite_store.get_insider_transactions,
         "alpha_vantage": get_alpha_vantage_insider_transactions,
         "yfinance": get_yfinance_insider_transactions,
         "akshare": get_akshare_insider_transactions,
@@ -178,7 +192,7 @@ def route_to_vendor(method: str, *args, **kwargs):
 
         try:
             return impl_func(*args, **kwargs)
-        except (AlphaVantageRateLimitError, AKShareError):
-            continue  # Rate limits and AKShare errors trigger fallback
+        except (DataNotFoundError, DataStaleError, AlphaVantageRateLimitError, AKShareError):
+            continue  # Missing/stale data, rate limits, and AKShare errors trigger fallback
 
     raise RuntimeError(f"No available vendor for '{method}'")

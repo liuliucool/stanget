@@ -282,7 +282,7 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     },
     # ── 新闻 ───────────────────────────────────────────────────────
     "stock_news_em": {
-        "代码": "symbol",
+        "关键词": "symbol",
         "新闻标题": "title",
         "新闻内容": "content",
         "文章来源": "source",

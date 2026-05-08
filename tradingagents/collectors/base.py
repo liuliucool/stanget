@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import random
 from abc import ABC, abstractmethod
 from datetime import datetime
 
@@ -99,28 +98,23 @@ class BaseCollector(ABC):
         """Rename raw columns to standard field names."""
 
     # ------------------------------------------------------------------
-    # Retry / rate-limit logic
+    # Execution with rate limiting
     # ------------------------------------------------------------------
 
-    async def collect_with_retry(self, params: dict) -> pd.DataFrame:
-        """Collect with retry logic. This is the method that should be called
-        by the service layer.  Subclasses should NOT override this method.
+    async def execute(self, params: dict) -> pd.DataFrame:
+        """Execute collection with rate limiting. No retry -- AKShare handles
+        that internally.  This is the method the service layer should call.
         """
-        last_error = None
-        for attempt in range(self.max_retries):
-            try:
-                df = await asyncio.wait_for(
-                    self.collect(params), timeout=self.timeout
-                )
-                if df is not None and not df.empty:
-                    return df
-                raise ValueError("返回数据为空")
-            except Exception as e:
-                last_error = e
-                if attempt < self.max_retries - 1:
-                    delay = random.uniform(2.0, 5.0)
-                    await asyncio.sleep(delay)
-        raise last_error  # type: ignore[misc]
+        self._current_params = params
+        await asyncio.sleep(self.rate_limit)
+        return await self.collect(params)
+
+    async def execute_incremental(
+        self, params: dict, last_sync: datetime | None
+    ) -> pd.DataFrame:
+        """Execute incremental collection with rate limiting."""
+        await asyncio.sleep(self.rate_limit)
+        return await self.collect_incremental(params, last_sync)
 
     # ------------------------------------------------------------------
     # Default implementations

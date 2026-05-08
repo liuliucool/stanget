@@ -17,6 +17,8 @@ class NorthboundCollector(BaseCollector):
 
     name = "stock_hsgt_hist_em"
     display_name = "北向资金"
+    description = "获取沪深港通北向资金历史数据，包括当日净买入/累计净买入/买卖成交额，来源东方财富"
+    fields = ["date", "net_buy", "cumulative_net_buy"]
     category = "a_share_special"
     target_table = "stock_northbound"
     params_schema = {
@@ -47,7 +49,7 @@ class NorthboundCollector(BaseCollector):
 
     def validate(self, df: pd.DataFrame) -> ValidationResult:
         v = BaseValidator()
-        return v.check_required_fields(df, ["trade_date"])
+        return v.check_required_fields(df, ["date"])
 
 
 registry.register(NorthboundCollector)

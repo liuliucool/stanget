@@ -17,6 +17,8 @@ class DividendCollector(BaseCollector):
 
     name = "stock_fhps_em"
     display_name = "分红历史"
+    description = "获取分红历史数据，包括每股派息/股息率/除权除息日等，来源东方财富"
+    fields = ["symbol", "year", "dividend_per_share", "dividend_yield", "ex_dividend_date"]
     category = "a_share_special"
     target_table = "stock_dividend"
     params_schema = {
@@ -44,7 +46,7 @@ class DividendCollector(BaseCollector):
 
     def validate(self, df: pd.DataFrame) -> ValidationResult:
         v = BaseValidator()
-        return v.check_required_fields(df, ["symbol", "report_date"])
+        return v.check_required_fields(df, ["symbol", "year"])
 
 
 registry.register(DividendCollector)

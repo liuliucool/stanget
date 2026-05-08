@@ -17,6 +17,8 @@ class WeiboCollector(BaseCollector):
 
     name = "stock_js_weibo_report"
     display_name = "微博情绪"
+    description = "获取微博股票情绪数据，包括热搜排名/热度值/情绪指数，来源东方财富"
+    fields = ["symbol", "date", "sentiment_score", "mention_count"]
     category = "sentiment_data"
     target_table = "stock_weibo_sentiment"
     params_schema = {

@@ -45,6 +45,9 @@ class StockOHLCVCollector(BaseCollector):
     def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
         field_map = AKSHARE_FIELD_MAPS.get("stock_zh_a_hist", {})
         df = raw_df.rename(columns=field_map)
+        # stock_zh_a_hist does not return a symbol column — inject from params
+        if "symbol" not in df.columns:
+            df["symbol"] = getattr(self, "_current_params", {}).get("symbol", "")
         schema = TABLE_SCHEMAS.get("stock_ohlcv", {})
         cols = [c for c in schema.keys() if c in df.columns]
         return df[cols]

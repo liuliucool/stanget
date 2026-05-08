@@ -29,10 +29,10 @@ COLLECTOR_META = [
     ("stock_margin_sse", "沪市融资融券", "a_share_special", "stock_margin"),
     ("stock_margin_szse", "深市融资融券", "a_share_special", "stock_margin"),
     ("stock_hsgt_hist_em", "北向资金", "a_share_special", "stock_northbound"),
-    ("stock_dzjy_mrmx", "大宗交易", "a_share_special", "stock_block_trades"),
+    ("stock_dzjy_mrmx", "大宗交易", "a_share_special", "stock_block_trade"),
     ("stock_gpzy_pledge_ratio_em", "股权质押", "a_share_special", "stock_pledge"),
-    ("stock_institute_hold", "机构持仓", "a_share_special", "stock_institutional_holdings"),
-    ("stock_board_industry_name_em", "行业板块", "a_share_special", "stock_industry"),
+    ("stock_institute_hold", "机构持仓", "a_share_special", "stock_institutional"),
+    ("stock_board_industry_name_em", "行业板块", "a_share_special", "stock_sector"),
     ("stock_fhps_em", "分红历史", "a_share_special", "stock_dividend"),
     ("stock_js_weibo_report", "微博情绪", "sentiment_data", "stock_weibo_sentiment"),
 ]
@@ -121,7 +121,7 @@ class TestMapFields:
         c = LHBCollector()
         mapped = c.map_fields(raw)
         assert "symbol" in mapped.columns
-        assert "trade_date" in mapped.columns
+        assert "date" in mapped.columns
         assert "net_buy_amount" in mapped.columns
 
     def test_margin_sse_map_fields(self):
@@ -138,7 +138,7 @@ class TestMapFields:
         )
         c = MarginSSECollector()
         mapped = c.map_fields(raw)
-        assert "trade_date" in mapped.columns
+        assert "date" in mapped.columns
         assert "margin_buy" in mapped.columns
 
     def test_northbound_map_fields(self):
@@ -155,7 +155,7 @@ class TestMapFields:
         )
         c = NorthboundCollector()
         mapped = c.map_fields(raw)
-        assert "trade_date" in mapped.columns
+        assert "date" in mapped.columns
         assert "net_buy" in mapped.columns
 
     def test_sector_map_fields(self):
@@ -166,7 +166,6 @@ class TestMapFields:
                 "板块代码": ["BK0001"],
                 "板块名称": ["银行"],
                 "涨跌幅": [1.5],
-                "排名": [1],
                 "领涨股票": ["招商银行"],
             }
         )
@@ -174,6 +173,7 @@ class TestMapFields:
         mapped = c.map_fields(raw)
         assert "sector_code" in mapped.columns
         assert "sector_name" in mapped.columns
+        assert "change_pct" in mapped.columns
 
     def test_weibo_map_fields(self):
         from tradingagents.collectors.implementations.weibo import WeiboCollector
@@ -182,8 +182,6 @@ class TestMapFields:
             {
                 "股票代码": ["000001"],
                 "日期": ["20240101"],
-                "热搜排名": [5],
-                "热度值": [12345.0],
                 "情绪指数": [0.75],
             }
         )
@@ -191,7 +189,7 @@ class TestMapFields:
         mapped = c.map_fields(raw)
         assert "symbol" in mapped.columns
         assert "date" in mapped.columns
-        assert "hot_rank" in mapped.columns
+        assert "sentiment_score" in mapped.columns
 
 
 # ---------------------------------------------------------------------------
@@ -205,7 +203,7 @@ class TestValidate:
     def test_lhb_validate_passes(self):
         from tradingagents.collectors.implementations.lhb import LHBCollector
 
-        df = pd.DataFrame({"symbol": ["000001"], "trade_date": ["20240101"]})
+        df = pd.DataFrame({"symbol": ["000001"], "date": ["20240101"]})
         c = LHBCollector()
         result = c.validate(df)
         assert result.is_valid is True
@@ -213,7 +211,7 @@ class TestValidate:
     def test_lhb_validate_fails_missing_symbol(self):
         from tradingagents.collectors.implementations.lhb import LHBCollector
 
-        df = pd.DataFrame({"trade_date": ["20240101"]})
+        df = pd.DataFrame({"date": ["20240101"]})
         c = LHBCollector()
         result = c.validate(df)
         assert result.is_valid is False

@@ -19,7 +19,7 @@ class LHBCollector(BaseCollector):
     display_name = "龙虎榜"
     rate_limit = 0.5
     description = "获取龙虎榜交易详情，包括净买入额、买卖席位、上榜原因等，来源东方财富"
-    fields = ["symbol", "trade_date", "reason", "buy_amount", "sell_amount", "net_buy_amount", "close", "change_pct", "turnover_rate"]
+    fields = ["symbol", "date", "reason", "net_buy_amount"]
     category = "a_share_special"
     target_table = "stock_lhb"
     params_schema = {
@@ -55,7 +55,7 @@ class LHBCollector(BaseCollector):
 
     def validate(self, df: pd.DataFrame) -> ValidationResult:
         v = BaseValidator()
-        return v.check_required_fields(df, ["symbol", "trade_date"])
+        return v.check_required_fields(df, ["symbol", "date"])
 
 
 registry.register(LHBCollector)

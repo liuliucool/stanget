@@ -17,8 +17,10 @@ class SectorCollector(BaseCollector):
 
     name = "stock_board_industry_name_em"
     display_name = "行业板块"
+    description = "获取行业板块数据，包括板块涨跌幅/排名/领涨股票等，来源东方财富"
+    fields = ["sector_code", "sector_name", "change_pct", "leading_stock", "date"]
     category = "a_share_special"
-    target_table = "stock_industry"
+    target_table = "stock_sector"
     params_schema: dict = {}
 
     async def collect(self, params: dict) -> pd.DataFrame:
@@ -32,7 +34,7 @@ class SectorCollector(BaseCollector):
     def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
         field_map = AKSHARE_FIELD_MAPS.get("stock_board_industry_name_em", {})
         df = raw_df.rename(columns=field_map)
-        schema = TABLE_SCHEMAS.get("stock_industry", {})
+        schema = TABLE_SCHEMAS.get("stock_sector", {})
         cols = [c for c in schema if c in df.columns]
         return df[cols]
 

@@ -17,6 +17,8 @@ class PledgeCollector(BaseCollector):
 
     name = "stock_gpzy_pledge_ratio_em"
     display_name = "股权质押"
+    description = "获取股权质押数据，包括质押比例/质押股数等，来源东方财富"
+    fields = ["symbol", "pledge_ratio", "pledge_shares"]
     category = "a_share_special"
     target_table = "stock_pledge"
     params_schema = {
@@ -44,7 +46,7 @@ class PledgeCollector(BaseCollector):
 
     def validate(self, df: pd.DataFrame) -> ValidationResult:
         v = BaseValidator()
-        return v.check_required_fields(df, ["symbol", "trade_date"])
+        return v.check_required_fields(df, ["symbol"])
 
 
 registry.register(PledgeCollector)

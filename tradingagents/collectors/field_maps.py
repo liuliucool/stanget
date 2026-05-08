@@ -8,6 +8,8 @@ from __future__ import annotations
 
 # ---------------------------------------------------------------------------
 # TABLE_SCHEMAS  –  standard column names & types for each data table
+# Keys MUST match SQLAlchemy __tablename__ in db_models.py exactly.
+# Columns MUST match the model columns exactly (no extras, no missing).
 # ---------------------------------------------------------------------------
 
 TABLE_SCHEMAS: dict[str, dict[str, str]] = {
@@ -16,6 +18,9 @@ TABLE_SCHEMAS: dict[str, dict[str, str]] = {
         "symbol": "TEXT",
         "name": "TEXT",
         "market": "TEXT",
+        "industry": "TEXT",
+        "price": "REAL",
+        "change_pct": "REAL",
     },
     # 1. 行情数据 (OHLCV)
     "stock_ohlcv": {
@@ -39,63 +44,48 @@ TABLE_SCHEMAS: dict[str, dict[str, str]] = {
         "pe_ttm": "REAL",
         "pb": "REAL",
         "ps_ttm": "REAL",
-        "pcf_ttm": "REAL",
         "roe": "REAL",
         "eps": "REAL",
         "market_cap": "REAL",
-        "float_market_cap": "REAL",
         "book_value_per_share": "REAL",
         "dividend_yield": "REAL",
         "revenue_yoy": "REAL",
         "net_profit_yoy": "REAL",
         "gross_margin": "REAL",
         "net_margin": "REAL",
-        "deducted_net_profit": "REAL",
     },
-    # 3. 利润表
-    "stock_profit_sheet": {
+    # 3. 利润表 (income_statement)
+    "stock_income_statement": {
         "symbol": "TEXT",
-        "report_date": "TEXT",
+        "date": "TEXT",
         "revenue": "REAL",
-        "revenue_yoy": "REAL",
         "net_profit": "REAL",
-        "net_profit_yoy": "REAL",
         "deducted_net_profit": "REAL",
         "gross_margin": "REAL",
         "net_margin": "REAL",
-        "roe": "REAL",
         "eps": "REAL",
     },
     # 4. 资产负债表
     "stock_balance_sheet": {
         "symbol": "TEXT",
-        "report_date": "TEXT",
+        "date": "TEXT",
         "total_assets": "REAL",
         "total_liabilities": "REAL",
         "total_equity": "REAL",
+        "current_assets": "REAL",
+        "current_liabilities": "REAL",
+        "goodwill": "REAL",
         "debt_ratio": "REAL",
         "current_ratio": "REAL",
-        "goodwill": "REAL",
     },
     # 5. 现金流量表
-    "stock_cash_flow": {
+    "stock_cashflow": {
         "symbol": "TEXT",
-        "report_date": "TEXT",
+        "date": "TEXT",
         "operating_cashflow": "REAL",
         "investing_cashflow": "REAL",
         "financing_cashflow": "REAL",
         "free_cashflow": "REAL",
-    },
-    # 6. 公司概况
-    "stock_company_profile": {
-        "symbol": "TEXT",
-        "stock_name": "TEXT",
-        "market": "TEXT",
-        "industry": "TEXT",
-        "total_shares": "REAL",
-        "float_shares": "REAL",
-        "market_cap": "REAL",
-        "float_market_cap": "REAL",
     },
     # 7. 新闻数据
     "stock_news": {
@@ -107,7 +97,7 @@ TABLE_SCHEMAS: dict[str, dict[str, str]] = {
         "url": "TEXT",
     },
     # 8. 内部人交易
-    "stock_insider_trades": {
+    "stock_insider_transactions": {
         "symbol": "TEXT",
         "insider_name": "TEXT",
         "role": "TEXT",
@@ -120,19 +110,16 @@ TABLE_SCHEMAS: dict[str, dict[str, str]] = {
     # 9. 龙虎榜
     "stock_lhb": {
         "symbol": "TEXT",
-        "trade_date": "TEXT",
+        "date": "TEXT",
         "reason": "TEXT",
-        "buy_seats": "TEXT",
-        "sell_seats": "TEXT",
         "net_buy_amount": "REAL",
-        "close": "REAL",
-        "change_pct": "REAL",
-        "turnover_rate": "REAL",
+        "buy_seats": "INTEGER",
+        "sell_seats": "INTEGER",
     },
     # 10. 融资融券
     "stock_margin": {
-        "symbol": "TEXT",
-        "trade_date": "TEXT",
+        "market": "TEXT",
+        "date": "TEXT",
         "margin_buy": "REAL",
         "margin_balance": "REAL",
         "short_sell": "REAL",
@@ -140,83 +127,64 @@ TABLE_SCHEMAS: dict[str, dict[str, str]] = {
     },
     # 11. 北向资金
     "stock_northbound": {
-        "trade_date": "TEXT",
+        "date": "TEXT",
         "net_buy": "REAL",
         "cumulative_net_buy": "REAL",
-        "buy_amount": "REAL",
-        "sell_amount": "REAL",
     },
     # 12. 大宗交易
-    "stock_block_trades": {
+    "stock_block_trade": {
         "symbol": "TEXT",
-        "trade_date": "TEXT",
+        "date": "TEXT",
         "price": "REAL",
         "close_price": "REAL",
         "premium_rate": "REAL",
         "volume": "REAL",
-        "turnover": "REAL",
         "buyer": "TEXT",
         "seller": "TEXT",
     },
     # 13. 股权质押
     "stock_pledge": {
         "symbol": "TEXT",
-        "trade_date": "TEXT",
         "pledge_ratio": "REAL",
-        "pledged_shares": "REAL",
-        "pledgor": "TEXT",
-        "holding_shares": "REAL",
+        "pledge_shares": "REAL",
+        "warning_line": "REAL",
+        "close_line": "REAL",
     },
     # 14. 机构持仓
-    "stock_institutional_holdings": {
+    "stock_institutional": {
         "symbol": "TEXT",
-        "report_date": "TEXT",
+        "date": "TEXT",
         "fund_holding_ratio": "REAL",
-        "qfii_holding_ratio": "REAL",
-        "social_security_holding": "REAL",
         "institution_count": "INTEGER",
     },
     # 15. 行业板块
-    "stock_industry": {
+    "stock_sector": {
         "sector_code": "TEXT",
         "sector_name": "TEXT",
-        "sector_change_pct": "REAL",
-        "sector_rank": "INTEGER",
+        "change_pct": "REAL",
         "leading_stock": "TEXT",
+        "date": "TEXT",
     },
     # 16. 分红历史
     "stock_dividend": {
         "symbol": "TEXT",
-        "report_date": "TEXT",
+        "year": "TEXT",
         "dividend_per_share": "REAL",
         "dividend_yield": "REAL",
-        "payout_ratio": "REAL",
         "ex_dividend_date": "TEXT",
     },
     # 17. 微博情绪
     "stock_weibo_sentiment": {
         "symbol": "TEXT",
         "date": "TEXT",
-        "hot_rank": "INTEGER",
-        "hot_value": "REAL",
         "sentiment_score": "REAL",
-    },
-    # 18. 大盘指数
-    "stock_index": {
-        "index_code": "TEXT",
-        "date": "TEXT",
-        "open": "REAL",
-        "high": "REAL",
-        "low": "REAL",
-        "close": "REAL",
-        "volume": "REAL",
-        "amount": "REAL",
-        "change_pct": "REAL",
+        "mention_count": "INTEGER",
     },
 }
 
 # ---------------------------------------------------------------------------
 # AKSHARE_FIELD_MAPS  –  Chinese column name → standard English name
+# Target column names MUST match DB model columns exactly.
 # ---------------------------------------------------------------------------
 
 AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
@@ -239,22 +207,17 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
         "摊薄每股收益(元)": "eps",
         "加权净资产收益率(%)": "roe",
         "每股净资产_调整后(元)": "book_value_per_share",
-        "营业总收入(元)": "revenue",
-        "净利润(元)": "net_profit",
         "营业总收入同比增长(%)": "revenue_yoy",
         "净利润同比增长(%)": "net_profit_yoy",
         "毛利率(%)": "gross_margin",
         "净利率(%)": "net_margin",
-        "资产负债率(%)": "debt_ratio",
-        "每股经营现金流量(元)": "operating_cashflow_per_share",
-        "扣非净利润(元)": "deducted_net_profit",
-        "报告日期": "report_date",
+        "报告日期": "date",
         "股票代码": "symbol",
     },
     # ── 资产负债表 ─────────────────────────────────────────────────
     "stock_balance_sheet_by_report_em": {
         "股票代码": "symbol",
-        "报告日期": "report_date",
+        "报告日期": "date",
         "资产总计(元)": "total_assets",
         "负债合计(元)": "total_liabilities",
         "所有者权益(或股东权益)合计(元)": "total_equity",
@@ -265,7 +228,7 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     # ── 现金流量表 ─────────────────────────────────────────────────
     "stock_cash_flow_sheet_by_report_em": {
         "股票代码": "symbol",
-        "报告日期": "report_date",
+        "报告日期": "date",
         "经营活动产生的现金流量净额(元)": "operating_cashflow",
         "投资活动产生的现金流量净额(元)": "investing_cashflow",
         "筹资活动产生的现金流量净额(元)": "financing_cashflow",
@@ -273,12 +236,10 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     # ── 利润表 ─────────────────────────────────────────────────────
     "stock_profit_sheet_by_report_em": {
         "股票代码": "symbol",
-        "报告日期": "report_date",
+        "报告日期": "date",
         "营业总收入(元)": "revenue",
-        "营业总成本(元)": "total_cost",
         "净利润(元)": "net_profit",
         "扣非净利润(元)": "deducted_net_profit",
-        "毛利润(元)": "gross_profit",
     },
     # ── 新闻 ───────────────────────────────────────────────────────
     "stock_news_em": {
@@ -303,18 +264,13 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     # ── 龙虎榜 ─────────────────────────────────────────────────────
     "stock_lhb_detail_em": {
         "代码": "symbol",
-        "上榜日期": "trade_date",
+        "上榜日期": "date",
         "解读": "reason",
-        "买入额(元)": "buy_amount",
-        "卖出额(元)": "sell_amount",
         "净额(元)": "net_buy_amount",
-        "收盘价": "close",
-        "涨跌幅": "change_pct",
-        "换手率": "turnover_rate",
     },
     # ── 融资融券（沪市） ───────────────────────────────────────────
     "stock_margin_sse": {
-        "信用交易日期": "trade_date",
+        "信用交易日期": "date",
         "融资买入额(元)": "margin_buy",
         "融资余额(元)": "margin_balance",
         "融券卖出量(股)": "short_sell",
@@ -322,7 +278,7 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     },
     # ── 融资融券（深市） ───────────────────────────────────────────
     "stock_margin_szse": {
-        "日期": "trade_date",
+        "日期": "date",
         "融资买入额(元)": "margin_buy",
         "融资余额(元)": "margin_balance",
         "融券卖出量(股)": "short_sell",
@@ -330,55 +286,45 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     },
     # ── 北向资金 ───────────────────────────────────────────────────
     "stock_hsgt_hist_em": {
-        "日期": "trade_date",
+        "日期": "date",
         "当日净买入(亿)": "net_buy",
         "历史累计净买入(亿)": "cumulative_net_buy",
-        "当日买入成交额(亿)": "buy_amount",
-        "当日卖出成交额(亿)": "sell_amount",
     },
     # ── 大宗交易 ───────────────────────────────────────────────────
     "stock_dzjy_mrmx": {
         "证券代码": "symbol",
-        "交易日期": "trade_date",
+        "交易日期": "date",
         "成交价(元)": "price",
         "收盘价(元)": "close_price",
         "折溢率(%)": "premium_rate",
         "成交量(万股)": "volume",
-        "成交额(万元)": "turnover",
         "买方营业部": "buyer",
         "卖方营业部": "seller",
     },
     # ── 股权质押 ───────────────────────────────────────────────────
     "stock_gpzy_pledge_ratio_em": {
         "股票代码": "symbol",
-        "日期": "trade_date",
         "质押比例(%)": "pledge_ratio",
-        "质押股数(万股)": "pledged_shares",
-        "无限售股质押数(万股)": "unrestricted_pledged",
-        "限售股质押数(万股)": "restricted_pledged",
+        "质押股数(万股)": "pledge_shares",
     },
     # ── 机构持仓 ───────────────────────────────────────────────────
     "stock_institute_hold": {
         "股票代码": "symbol",
-        "截止日期": "report_date",
+        "截止日期": "date",
         "基金持股比例(%)": "fund_holding_ratio",
-        "QFII持股比例(%)": "qfii_holding_ratio",
-        "社保持股比例(%)": "social_security_holding",
         "机构数量": "institution_count",
     },
     # ── 行业板块 ───────────────────────────────────────────────────
     "stock_board_industry_name_em": {
         "板块代码": "sector_code",
         "板块名称": "sector_name",
-        "涨跌幅": "sector_change_pct",
-        "排名": "sector_rank",
+        "涨跌幅": "change_pct",
         "领涨股票": "leading_stock",
     },
     # ── 分红 ───────────────────────────────────────────────────────
     "stock_fhps_em": {
         "股票代码": "symbol",
-        "报告日期": "report_date",
-        "每股收益(元)": "eps",
+        "报告日期": "year",
         "每股派息(税前)(元)": "dividend_per_share",
         "股息率(%)": "dividend_yield",
         "除权除息日": "ex_dividend_date",
@@ -387,8 +333,6 @@ AKSHARE_FIELD_MAPS: dict[str, dict[str, str]] = {
     "stock_js_weibo_report": {
         "股票代码": "symbol",
         "日期": "date",
-        "热搜排名": "hot_rank",
-        "热度值": "hot_value",
         "情绪指数": "sentiment_score",
     },
 }

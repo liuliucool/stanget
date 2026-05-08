@@ -17,8 +17,10 @@ class BlockTradeCollector(BaseCollector):
 
     name = "stock_dzjy_mrmx"
     display_name = "大宗交易"
+    description = "获取大宗交易每日明细，包括成交价/收盘价/折溢率/成交量/买卖营业部，来源东方财富"
+    fields = ["symbol", "date", "price", "close_price", "premium_rate", "volume", "buyer", "seller"]
     category = "a_share_special"
-    target_table = "stock_block_trades"
+    target_table = "stock_block_trade"
     params_schema = {
         "symbol": {
             "type": "string",
@@ -55,13 +57,13 @@ class BlockTradeCollector(BaseCollector):
     def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
         field_map = AKSHARE_FIELD_MAPS.get("stock_dzjy_mrmx", {})
         df = raw_df.rename(columns=field_map)
-        schema = TABLE_SCHEMAS.get("stock_block_trades", {})
+        schema = TABLE_SCHEMAS.get("stock_block_trade", {})
         cols = [c for c in schema if c in df.columns]
         return df[cols]
 
     def validate(self, df: pd.DataFrame) -> ValidationResult:
         v = BaseValidator()
-        return v.check_required_fields(df, ["symbol", "trade_date"])
+        return v.check_required_fields(df, ["symbol", "date"])
 
 
 registry.register(BlockTradeCollector)

@@ -2,7 +2,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import engine, Base
-from .routers import auth, analysis, config, users, reports, ws, stock, prompts
+from .routers import auth, analysis, config, users, reports, ws, stock, prompts, collectors
 
 app = FastAPI(title="TradingAgents API", version="1.0.0")
 
@@ -18,8 +18,10 @@ app.add_middleware(
 
 @app.on_event("startup")
 def on_startup():
-    # Create all tables
+    # Create all tables (web backend + data collection)
     Base.metadata.create_all(bind=engine)
+    from tradingagents.dataflows.db_models import DataCollectionBase
+    DataCollectionBase.metadata.create_all(bind=engine)
 
     # Seed default prompts
     from web.backend.services.prompt_service import seed_default_prompts
@@ -35,6 +37,15 @@ def on_startup():
     from tradingagents.agents.utils.prompt_registry import init_prompt_registry
     init_prompt_registry(SessionLocal)
 
+    # Sync collector registry table from Python registry
+    from web.backend.services.collector_service import CollectorService
+    collector_service = CollectorService()
+    db2 = SessionLocal()
+    try:
+        collector_service.sync_registry(db2)
+    finally:
+        db2.close()
+
 
 app.include_router(auth.router, prefix="/api/auth", tags=["认证"])
 app.include_router(analysis.router, prefix="/api/analysis", tags=["分析任务"])
@@ -44,6 +55,7 @@ app.include_router(users.router, prefix="/api/users", tags=["用户管理"])
 app.include_router(ws.router, prefix="/ws", tags=["WebSocket"])
 app.include_router(stock.router, prefix="/api/stock", tags=["行情数据"])
 app.include_router(prompts.router, prefix="/api/prompts", tags=["Prompt管理"])
+app.include_router(collectors.router, prefix="/api/collectors", tags=["数据采集"])
 
 
 @app.get("/api/health")

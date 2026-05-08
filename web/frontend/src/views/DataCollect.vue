@@ -6,9 +6,11 @@ import api from '../api'
 // ---------- Types ----------
 interface Collector {
   name: string
+  display_name: string
   category: string
   enabled: boolean
   description: string
+  fields: string[]
   params_schema: Record<string, ParamSchema>
   last_run: string | null
   last_count: number | null
@@ -43,7 +45,7 @@ interface Stats {
 const collectors = ref<Collector[]>([])
 const logs = ref<CollectLog[]>([])
 const stats = ref<Stats>({ total_collectors: 0, enabled_collectors: 0, today_runs: 0, total_records: 0 })
-const activeCategory = ref('全部')
+const activeTab = ref('')
 const runningMap = ref<Record<string, boolean>>({})
 const runAllLoading = ref(false)
 const configDialogVisible = ref(false)
@@ -51,12 +53,19 @@ const configTarget = ref<Collector | null>(null)
 const configParams = ref<Record<string, any>>({})
 const configRunning = ref(false)
 
-const categories = ['全部', '行情数据', '基本面', '新闻', '特色数据', '情绪数据']
+const categoryTabs = [
+  { key: '', label: '全部' },
+  { key: 'core_stock_apis', label: '行情数据' },
+  { key: 'fundamental_data', label: '基本面' },
+  { key: 'news_data', label: '新闻' },
+  { key: 'a_share_special', label: '特色数据' },
+  { key: 'sentiment_data', label: '情绪数据' },
+]
 
 // ---------- Computed ----------
 const filteredCollectors = computed(() => {
-  if (activeCategory.value === '全部') return collectors.value
-  return collectors.value.filter(c => c.category === activeCategory.value)
+  if (!activeTab.value) return collectors.value
+  return collectors.value.filter(c => c.category === activeTab.value)
 })
 
 // ---------- API ----------
@@ -129,6 +138,17 @@ function statusTag(status: string) {
   return { type: 'info', text: '未运行' }
 }
 
+function categoryLabel(key: string): string {
+  const map: Record<string, string> = {
+    core_stock_apis: '行情数据',
+    fundamental_data: '基本面',
+    news_data: '新闻',
+    a_share_special: '特色数据',
+    sentiment_data: '情绪数据',
+  }
+  return map[key] || key
+}
+
 function formatRecords(n: number | null) {
   if (n == null) return '--'
   if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M'
@@ -157,60 +177,74 @@ onMounted(() => {
 </script>
 
 <template>
-  <div style="max-width:1200px;">
+  <div class="data-collect-page">
     <!-- Header -->
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-      <h2 style="color:#c9d1d9;margin:0;font-size:20px;">数据采集管理</h2>
+    <div class="page-header">
+      <h2 class="page-title">数据采集管理</h2>
       <el-button type="primary" :loading="runAllLoading" @click="runAll">全部采集</el-button>
     </div>
 
     <!-- Stats Cards -->
-    <el-row :gutter="16" style="margin-bottom:20px;">
-      <el-col :span="6">
-        <div class="stat-card">
-          <div class="stat-value">{{ stats.total_collectors }}</div>
-          <div class="stat-label">总采集器</div>
-        </div>
-      </el-col>
-      <el-col :span="6">
-        <div class="stat-card">
-          <div class="stat-value" style="color:#3fb950;">{{ stats.enabled_collectors }}</div>
-          <div class="stat-label">启用</div>
-        </div>
-      </el-col>
-      <el-col :span="6">
-        <div class="stat-card">
-          <div class="stat-value" style="color:#58a6ff;">{{ stats.today_runs }}</div>
-          <div class="stat-label">今日采集</div>
-        </div>
-      </el-col>
-      <el-col :span="6">
-        <div class="stat-card">
-          <div class="stat-value" style="color:#d2a8ff;">{{ formatRecords(stats.total_records) }}</div>
-          <div class="stat-label">数据量</div>
-        </div>
-      </el-col>
-    </el-row>
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-value">{{ stats.total_collectors }}</div>
+        <div class="stat-label">总采集器</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#3fb950;">{{ stats.enabled_collectors }}</div>
+        <div class="stat-label">启用</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#58a6ff;">{{ stats.today_runs }}</div>
+        <div class="stat-label">今日采集</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:#d2a8ff;">{{ formatRecords(stats.total_records) }}</div>
+        <div class="stat-label">数据量</div>
+      </div>
+    </div>
 
     <!-- Category Tabs -->
-    <div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">
+    <div class="category-tabs">
       <el-button
-        v-for="cat in categories"
-        :key="cat"
-        :type="activeCategory === cat ? 'primary' : 'default'"
+        v-for="tab in categoryTabs"
+        :key="tab.key"
+        :type="activeTab === tab.key ? 'primary' : 'default'"
         size="small"
-        @click="activeCategory = cat"
-      >{{ cat }}</el-button>
+        @click="activeTab = tab.key"
+      >{{ tab.label }}</el-button>
     </div>
 
     <!-- Collectors Table -->
     <el-card shadow="never" style="background:#161b22;border:1px solid #30363d;margin-bottom:20px;">
       <template #header><span style="color:#58a6ff;font-weight:bold;">采集器列表</span></template>
-      <el-table :data="filteredCollectors" style="width:100%;" :header-cell-style="{ background:'#0d1117',color:'#c9d1d9',borderColor:'#30363d' }" :cell-style="{ background:'#161b22',color:'#c9d1d9',borderColor:'#30363d' }">
-        <el-table-column prop="name" label="名称" min-width="160" />
-        <el-table-column prop="category" label="分类" width="100">
+      <el-table :data="filteredCollectors" stripe style="width:100%;" max-height="600" :header-cell-style="{ background:'#0d1117',color:'#c9d1d9',borderColor:'#30363d' }" :cell-style="{ background:'#161b22',color:'#c9d1d9',borderColor:'#30363d' }">
+        <el-table-column type="expand">
           <template #default="{ row }">
-            <el-tag size="small" effect="plain">{{ row.category }}</el-tag>
+            <div style="padding:16px;">
+              <p style="color:#c9d1d9;margin-bottom:12px;">{{ row.description || '暂无描述' }}</p>
+              <div>
+                <span style="color:#8b949e;margin-right:8px;">采集字段：</span>
+                <el-tag
+                  v-for="field in (row.fields || [])"
+                  :key="field"
+                  size="small"
+                  style="margin:2px;"
+                  type="info"
+                >{{ field }}</el-tag>
+                <span v-if="!row.fields || row.fields.length === 0" style="color:#8b949e;">无</span>
+              </div>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="display_name" label="名称" min-width="160">
+          <template #default="{ row }">
+            {{ row.display_name || row.name }}
+          </template>
+        </el-table-column>
+        <el-table-column label="分类" min-width="100">
+          <template #default="{ row }">
+            {{ categoryLabel(row.category) }}
           </template>
         </el-table-column>
         <el-table-column label="状态" width="80">
@@ -218,7 +252,7 @@ onMounted(() => {
             <el-tag :type="statusTag(row.status).type as any" size="small">{{ statusTag(row.status).text }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="最后采集" width="150">
+        <el-table-column label="最后采集" min-width="150">
           <template #default="{ row }">
             <span style="font-size:13px;">{{ row.last_run || '--' }}</span>
           </template>
@@ -240,8 +274,8 @@ onMounted(() => {
     <!-- Logs Table -->
     <el-card shadow="never" style="background:#161b22;border:1px solid #30363d;">
       <template #header><span style="color:#58a6ff;font-weight:bold;">采集日志</span></template>
-      <el-table :data="logs" style="width:100%;" :header-cell-style="{ background:'#0d1117',color:'#c9d1d9',borderColor:'#30363d' }" :cell-style="{ background:'#161b22',color:'#c9d1d9',borderColor:'#30363d' }">
-        <el-table-column prop="time" label="时间" width="180">
+      <el-table :data="logs" stripe style="width:100%;" max-height="400" :header-cell-style="{ background:'#0d1117',color:'#c9d1d9',borderColor:'#30363d' }" :cell-style="{ background:'#161b22',color:'#c9d1d9',borderColor:'#30363d' }">
+        <el-table-column prop="time" label="时间" min-width="180">
           <template #default="{ row }">
             <span style="font-size:13px;">{{ row.time }}</span>
           </template>
@@ -275,7 +309,7 @@ onMounted(() => {
     <el-dialog
       v-model="configDialogVisible"
       :title="configTarget ? `${configTarget.name} - 配置` : '配置'"
-      width="500px"
+      width="90%"
       :close-on-click-modal="false"
     >
       <div v-if="configTarget">
@@ -324,12 +358,38 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.data-collect-page {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.page-title {
+  color: #c9d1d9;
+  margin: 0;
+  font-size: 20px;
+}
+.stats-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
 .stat-card {
   background: #161b22;
   border: 1px solid #30363d;
   border-radius: 8px;
   padding: 20px;
   text-align: center;
+  flex: 1;
+  min-width: 180px;
 }
 .stat-value {
   font-size: 28px;
@@ -341,5 +401,11 @@ onMounted(() => {
   font-size: 13px;
   color: #8b949e;
   margin-top: 6px;
+}
+.category-tabs {
+  margin-bottom: 16px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 </style>

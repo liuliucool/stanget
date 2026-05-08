@@ -11,6 +11,15 @@ from __future__ import annotations
 # ---------------------------------------------------------------------------
 
 TABLE_SCHEMAS: dict[str, dict[str, str]] = {
+    # 0. 股票列表
+    "stock_list": {
+        "symbol": "TEXT",
+        "name": "TEXT",
+        "market": "TEXT",
+        "industry": "TEXT",
+        "price": "REAL",
+        "change_pct": "REAL",
+    },
     # 1. 行情数据 (OHLCV)
     "stock_ohlcv": {
         "symbol": "TEXT",

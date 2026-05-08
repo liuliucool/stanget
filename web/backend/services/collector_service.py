@@ -280,12 +280,24 @@ class CollectorService:
             # Not an individual-stock collector -- just run normally
             return await self.run_collector(db, name, params, force)
 
-        # Get all A-share stock codes
-        def _get_all_stocks():
-            df = ak.stock_zh_a_spot_em()
-            return df["代码"].tolist()
+        # Get stock list from local DB instead of calling API each time
+        stock_list_table = DataCollectionBase.metadata.tables.get("stock_list")
+        all_symbols = []
+        if stock_list_table is not None:
+            try:
+                result = db.execute(text("SELECT symbol FROM stock_list"))
+                all_symbols = [row[0] for row in result.fetchall()]
+            except Exception:
+                all_symbols = []
 
-        all_symbols = await asyncio.to_thread(_get_all_stocks)
+        if not all_symbols:
+            # Fallback: fetch from API
+            def _get_all_stocks():
+                df = ak.stock_zh_a_spot_em()
+                return df["代码"].tolist()
+
+            all_symbols = await asyncio.to_thread(_get_all_stocks)
+
         total = len(all_symbols)
 
         # Create log entry

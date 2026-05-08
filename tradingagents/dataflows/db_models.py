@@ -1,7 +1,7 @@
 """SQLAlchemy models for the data collection system.
 
-17 tables total: 2 metadata tables (collector_registry, collection_log)
-+ 15 data tables (stock_*).
+18 tables total: 2 metadata tables (collector_registry, collection_log)
++ 16 data tables (stock_* + stock_list).
 
 Uses a separate DeclarativeBase from the web backend's Base.
 """
@@ -34,6 +34,7 @@ class CollectorRegistry(DataCollectionBase):
     display_name: Mapped[str] = mapped_column(Text, nullable=False)
     category: Mapped[str] = mapped_column(Text, nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
+    fields: Mapped[dict | None] = mapped_column(JSON)  # list of field names
     params_schema: Mapped[dict] = mapped_column(JSON, nullable=False)
     default_params: Mapped[dict] = mapped_column(JSON, nullable=False)
     target_table: Mapped[str] = mapped_column(Text, nullable=False)
@@ -286,6 +287,20 @@ class StockDividend(DataCollectionBase):
     dividend_per_share: Mapped[float | None] = mapped_column(Float)
     dividend_yield: Mapped[float | None] = mapped_column(Float)
     ex_dividend_date: Mapped[str | None] = mapped_column(Text)
+    collected_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
+
+
+class StockList(DataCollectionBase):
+    __tablename__ = "stock_list"
+    __table_args__ = (UniqueConstraint("symbol"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    symbol: Mapped[str] = mapped_column(Text, nullable=False)  # 如 "600519"
+    name: Mapped[str | None] = mapped_column(Text)  # 如 "贵州茅台"
+    market: Mapped[str | None] = mapped_column(Text)  # 如 "主板"/"创业板"/"科创板"
+    industry: Mapped[str | None] = mapped_column(Text)  # 如 "白酒"
+    price: Mapped[float | None] = mapped_column(Float)  # 最新价
+    change_pct: Mapped[float | None] = mapped_column(Float)  # 涨跌幅
     collected_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
 
 

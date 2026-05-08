@@ -1,6 +1,7 @@
 """Concrete collector implementations."""
 
 from . import (
+    stock_list,
     stock_ohlcv,
     fundamentals_ind,
     balance_sheet,

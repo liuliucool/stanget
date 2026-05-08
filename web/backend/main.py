@@ -23,6 +23,15 @@ def on_startup():
     from tradingagents.dataflows.db_models import DataCollectionBase
     DataCollectionBase.metadata.create_all(bind=engine)
 
+    # Auto-migrate: add missing columns to existing tables
+    from sqlalchemy import text, inspect as sa_inspect
+    inspector = sa_inspect(engine)
+    with engine.connect() as conn:
+        existing_cols = {c["name"] for c in inspector.get_columns("collector_registry")}
+        if "fields" not in existing_cols:
+            conn.execute(text("ALTER TABLE collector_registry ADD COLUMN fields JSON"))
+            conn.commit()
+
     # Seed default prompts
     from web.backend.services.prompt_service import seed_default_prompts
     from web.backend.database import SessionLocal

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from datetime import datetime
 
@@ -17,6 +18,58 @@ from tradingagents.dataflows.db_models import (
 )
 
 _running_collectors: set[str] = set()
+
+# ---------------------------------------------------------------------------
+# Stop control: global + per-collector asyncio.Event signals
+# ---------------------------------------------------------------------------
+
+# Global stop signal
+_global_stop_event: asyncio.Event | None = None
+# Per-collector stop signals
+_collector_stop_events: dict[str, asyncio.Event] = {}
+
+
+def _get_global_stop() -> asyncio.Event:
+    global _global_stop_event
+    if _global_stop_event is None:
+        _global_stop_event = asyncio.Event()
+    return _global_stop_event
+
+
+def _get_collector_stop(name: str) -> asyncio.Event:
+    if name not in _collector_stop_events:
+        _collector_stop_events[name] = asyncio.Event()
+    return _collector_stop_events[name]
+
+
+def cancel_all() -> None:
+    """Set global stop signal to cancel all running collectors."""
+    event = _get_global_stop()
+    event.set()
+
+
+def cancel_collector(name: str) -> None:
+    """Set stop signal for a specific collector."""
+    event = _get_collector_stop(name)
+    event.set()
+
+
+def reset_stop_signals() -> None:
+    """Reset all stop signals (called before starting new collection)."""
+    global _global_stop_event
+    if _global_stop_event:
+        _global_stop_event.clear()
+    for event in _collector_stop_events.values():
+        event.clear()
+
+
+def is_cancelled(name: str | None = None) -> bool:
+    """Check if collection should stop."""
+    if _global_stop_event and _global_stop_event.is_set():
+        return True
+    if name and name in _collector_stop_events and _collector_stop_events[name].is_set():
+        return True
+    return False
 
 
 class CollectorService:
@@ -248,6 +301,7 @@ class CollectorService:
         if name in _running_collectors:
             raise ValueError(f"采集器 {name} 正在运行中，请等待完成后再试")
         _running_collectors.add(name)
+        reset_stop_signals()
         try:
             # Get collector class from registry
             collector_cls = registry.get(name)
@@ -279,10 +333,10 @@ class CollectorService:
             try:
                 # Collect data
                 if force:
-                    df = await collector.collect_with_retry(effective_params)
+                    df = await collector.execute(effective_params)
                 else:
                     last_sync = self._get_last_sync(db, name)
-                    df = await collector.collect_incremental(
+                    df = await collector.execute_incremental(
                         effective_params, last_sync
                     )
 
@@ -291,6 +345,15 @@ class CollectorService:
 
                 # Validate
                 validation = collector.validate(df)
+
+                # Check cancellation after data collection
+                if is_cancelled(name):
+                    log.status = "cancelled"
+                    log.error_message = "用户手动终止"
+                    log.completed_at = datetime.utcnow()
+                    log.duration_ms = int((time.time() - start_time) * 1000)
+                    db.commit()
+                    return {"status": "cancelled", "reason": "用户手动终止"}
 
                 # Upsert to DB
                 count = self._upsert(db, collector.target_table, df, force)
@@ -318,6 +381,7 @@ class CollectorService:
                 raise
         finally:
             _running_collectors.discard(name)
+            _collector_stop_events.pop(name, None)
 
     async def run_collector_batch(
         self,
@@ -334,13 +398,12 @@ class CollectorService:
         2. Run the collector for each stock with semaphore concurrency control
         3. Report progress via callback (if provided)
         """
-        import asyncio
-
         import akshare as ak
 
         if name in _running_collectors:
             raise ValueError(f"采集器 {name} 正在运行中，请等待完成后再试")
         _running_collectors.add(name)
+        reset_stop_signals()
         try:
             collector_cls = registry.get(name)
             collector = collector_cls()
@@ -396,14 +459,19 @@ class CollectorService:
 
             async def _collect_one(symbol: str):
                 nonlocal completed, failed
+                # Check cancellation before each stock
+                if is_cancelled(name):
+                    return
                 async with sem:
+                    if is_cancelled(name):
+                        return
                     try:
                         effective_params = {
                             **collector.get_default_params(),
                             **(params or {}),
                             "symbol": symbol,
                         }
-                        df = await collector.collect_with_retry(effective_params)
+                        df = await collector.execute(effective_params)
                         df = collector.map_fields(df)
                         count = self._upsert(db, collector.target_table, df, force)
                         completed += 1
@@ -435,7 +503,19 @@ class CollectorService:
             # Run all with concurrency
             start_time = time.time()
             tasks = [asyncio.create_task(_collect_one(s)) for s in all_symbols]
-            await asyncio.gather(*tasks)
+            await asyncio.gather(*tasks, return_exceptions=True)
+
+            # Check if was cancelled
+            if is_cancelled(name):
+                log.status = "cancelled"
+                log.error_message = "用户手动终止"
+                log.completed_at = datetime.utcnow()
+                log.duration_ms = int((time.time() - start_time) * 1000)
+                db.commit()
+                result = {"status": "cancelled", "reason": "用户手动终止"}
+                if progress_callback:
+                    await progress_callback({"type": "complete", "collector": name, **result})
+                return result
 
             # Update log
             log.status = "success" if failed == 0 else "partial"
@@ -462,53 +542,121 @@ class CollectorService:
             return result
         finally:
             _running_collectors.discard(name)
+            _collector_stop_events.pop(name, None)
 
     async def run_all(
         self, db: Session, force: bool = False, progress_callback=None
     ) -> list[dict]:
-        """Run all enabled collectors sequentially.
+        """Run all enabled collectors concurrently.
 
-        For collectors that have a 'symbol' parameter (individual-stock),
-        uses batch mode to collect all A-share stocks.
-        For market-level collectors (no 'symbol' param), runs directly.
+        - Stock list collector (stock_info_a_code_name) runs first as a dependency.
+        - All other collectors run concurrently via asyncio.gather.
+        - Per-stock collectors use batch mode; market-level collectors run directly.
         """
         from tradingagents.collectors.registry import registry as collector_registry
+
+        reset_stop_signals()
 
         collectors = (
             db.query(CollectorRegistryModel)
             .filter(CollectorRegistryModel.is_enabled == True)  # noqa: E712
             .all()
         )
-        results: list[dict] = []
-        for c in collectors:
-            if c.name in _running_collectors:
-                results.append(
-                    {"collector": c.name, "status": "skipped", "reason": "正在运行中"}
-                )
-                continue
-            try:
-                # Check if this is a per-stock collector
-                collector_cls = collector_registry.get(c.name)
-                collector = collector_cls()
-                has_symbol = "symbol" in collector.params_schema
 
-                if has_symbol:
-                    # Batch mode for per-stock collectors
-                    result = await self.run_collector_batch(
-                        db, c.name, force=force, progress_callback=progress_callback
-                    )
-                else:
-                    # Direct mode for market-level collectors
-                    result = await self.run_collector(db, c.name, force=force)
-                results.append({"collector": c.name, **result})
-            except Exception as e:
+        # Separate stock list from others
+        stock_list_collector = None
+        other_collectors: list = []
+        for c in collectors:
+            if c.name == "stock_info_a_code_name":
+                stock_list_collector = c
+            else:
+                other_collectors.append(c)
+
+        results: list[dict] = []
+
+        # Phase 1: Run stock list first (dependency for per-stock collectors)
+        if stock_list_collector:
+            if stock_list_collector.name in _running_collectors:
                 results.append(
                     {
+                        "collector": stock_list_collector.name,
+                        "status": "skipped",
+                        "reason": "正在运行中",
+                    }
+                )
+            else:
+                try:
+                    result = await self.run_collector(
+                        db, stock_list_collector.name, force=force
+                    )
+                    results.append(
+                        {"collector": stock_list_collector.name, **result}
+                    )
+                except Exception as e:
+                    results.append(
+                        {
+                            "collector": stock_list_collector.name,
+                            "status": "failed",
+                            "error": str(e),
+                        }
+                    )
+
+        # Phase 2: Run all other collectors concurrently
+        sem = asyncio.Semaphore(3)  # Max 3 collectors running at once
+
+        async def _run_one(c):
+            if is_cancelled(c.name):
+                return {
+                    "collector": c.name,
+                    "status": "cancelled",
+                    "reason": "用户终止",
+                }
+            if c.name in _running_collectors:
+                return {
+                    "collector": c.name,
+                    "status": "skipped",
+                    "reason": "正在运行中",
+                }
+            async with sem:
+                if is_cancelled(c.name):
+                    return {
+                        "collector": c.name,
+                        "status": "cancelled",
+                        "reason": "用户终止",
+                    }
+                try:
+                    collector_cls = collector_registry.get(c.name)
+                    collector = collector_cls()
+                    has_symbol = "symbol" in collector.params_schema
+
+                    if has_symbol:
+                        result = await self.run_collector_batch(
+                            db,
+                            c.name,
+                            force=force,
+                            progress_callback=progress_callback,
+                        )
+                    else:
+                        result = await self.run_collector(
+                            db, c.name, force=force
+                        )
+                    return {"collector": c.name, **result}
+                except Exception as e:
+                    return {
                         "collector": c.name,
                         "status": "failed",
                         "error": str(e),
                     }
-                )
+
+        tasks = [asyncio.create_task(_run_one(c)) for c in other_collectors]
+        done = await asyncio.gather(*tasks, return_exceptions=True)
+
+        for r in done:
+            if isinstance(r, Exception):
+                results.append({"status": "failed", "error": str(r)})
+            else:
+                results.append(r)
+
         return results
 
     # ------------------------------------------------------------------

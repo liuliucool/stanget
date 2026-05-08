@@ -21,7 +21,12 @@ from ..schemas import (
     RunCollectorRequest,
     SyncSuggestion,
 )
-from ..services.collector_service import CollectorService
+from ..services.collector_service import (
+    CollectorService,
+    cancel_all,
+    cancel_collector,
+    _running_collectors,
+)
 from ..services.config_service import ConfigService
 from .ws import broadcast_collection_event
 from tradingagents.dataflows.db_models import CollectorRegistry as CollectorRegistryModel
@@ -240,6 +245,25 @@ async def run_all(
 ):
     """Run all enabled collectors. Per-stock collectors use batch mode."""
     return await service.run_all(db, body.force, progress_callback=broadcast_collection_event)
+
+
+@router.post("/cancel-all")
+async def cancel_all_collections(
+    current_user: User = Depends(require_admin),
+):
+    """Cancel all running collection tasks."""
+    cancel_all()
+    return {"message": "已发送终止信号", "running": list(_running_collectors)}
+
+
+@router.post("/{name}/cancel")
+async def cancel_collection(
+    name: str,
+    current_user: User = Depends(require_admin),
+):
+    """Cancel a specific collector."""
+    cancel_collector(name)
+    return {"message": f"已发送终止信号: {name}"}
 
 
 # ---------------------------------------------------------------------------

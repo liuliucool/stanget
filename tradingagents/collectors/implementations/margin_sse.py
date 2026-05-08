@@ -17,6 +17,9 @@ class MarginSSECollector(BaseCollector):
 
     name = "stock_margin_sse"
     display_name = "沪市融资融券"
+    rate_limit = 1.0  # 交易所API敏感，降低请求频率
+    description = "获取沪市融资融券数据，包括融资买入额/融资余额/融券卖出量/融券余额，来源上交所"
+    fields = ["trade_date", "margin_buy", "margin_balance", "short_sell", "short_balance"]
     category = "a_share_special"
     target_table = "stock_margin"
     params_schema = {

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import random
 from abc import ABC, abstractmethod
 from datetime import datetime
 
@@ -79,6 +81,11 @@ class BaseCollector(ABC):
     target_table: str
     params_schema: dict
 
+    # --- anti-scrape / rate-limit / retry settings (override in subclasses) ---
+    rate_limit: float = 0.5    # Request delay in seconds
+    max_retries: int = 3       # Max retry attempts
+    timeout: int = 30          # Per-request timeout in seconds
+
     # ------------------------------------------------------------------
     # Abstract interface
     # ------------------------------------------------------------------
@@ -90,6 +97,30 @@ class BaseCollector(ABC):
     @abstractmethod
     def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
         """Rename raw columns to standard field names."""
+
+    # ------------------------------------------------------------------
+    # Retry / rate-limit logic
+    # ------------------------------------------------------------------
+
+    async def collect_with_retry(self, params: dict) -> pd.DataFrame:
+        """Collect with retry logic. This is the method that should be called
+        by the service layer.  Subclasses should NOT override this method.
+        """
+        last_error = None
+        for attempt in range(self.max_retries):
+            try:
+                df = await asyncio.wait_for(
+                    self.collect(params), timeout=self.timeout
+                )
+                if df is not None and not df.empty:
+                    return df
+                raise ValueError("返回数据为空")
+            except Exception as e:
+                last_error = e
+                if attempt < self.max_retries - 1:
+                    delay = random.uniform(2.0, 5.0)
+                    await asyncio.sleep(delay)
+        raise last_error  # type: ignore[misc]
 
     # ------------------------------------------------------------------
     # Default implementations

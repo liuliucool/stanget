@@ -215,7 +215,7 @@ class CollectorService:
         try:
             # Collect data
             if force:
-                df = await collector.collect(effective_params)
+                df = await collector.collect_with_retry(effective_params)
             else:
                 last_sync = self._get_last_sync(db, name)
                 df = await collector.collect_incremental(
@@ -333,7 +333,7 @@ class CollectorService:
                         **(params or {}),
                         "symbol": symbol,
                     }
-                    df = await collector.collect(effective_params)
+                    df = await collector.collect_with_retry(effective_params)
                     df = collector.map_fields(df)
                     count = self._upsert(db, collector.target_table, df, force)
                     completed += 1

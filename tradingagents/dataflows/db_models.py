@@ -80,6 +80,10 @@ class StockOHLCV(DataCollectionBase):
     low: Mapped[float | None] = mapped_column(Float)
     close: Mapped[float | None] = mapped_column(Float)
     volume: Mapped[float | None] = mapped_column(Float)
+    amount: Mapped[float | None] = mapped_column(Float)
+    amplitude: Mapped[float | None] = mapped_column(Float)
+    change_pct: Mapped[float | None] = mapped_column(Float)
+    change: Mapped[float | None] = mapped_column(Float)
     turnover_rate: Mapped[float | None] = mapped_column(Float)
     collected_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
 
@@ -314,3 +318,21 @@ class StockWeiboSentiment(DataCollectionBase):
     sentiment_score: Mapped[float | None] = mapped_column(Float)
     mention_count: Mapped[int | None] = mapped_column(Integer)
     collected_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
+
+
+# ===========================================================================
+# Configuration table
+# ===========================================================================
+
+class CollectorConfig(DataCollectionBase):
+    """Key-value configuration for collectors and general settings."""
+
+    __tablename__ = "collector_config"
+    __table_args__ = (UniqueConstraint("key"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    key: Mapped[str] = mapped_column(Text, nullable=False)
+    value: Mapped[str] = mapped_column(Text, nullable=False)  # Store as string (JSON or simple value)
+    category: Mapped[str] = mapped_column(Text, default="general")
+    description: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=func.now(), onupdate=func.now())

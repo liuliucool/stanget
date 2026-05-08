@@ -434,35 +434,6 @@ onUnmounted(() => {
           >{{ tab.label }}</el-button>
         </div>
 
-        <!-- Progress Bar (batch collection) -->
-        <div v-if="collecting" style="margin:16px 0;">
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-            <span style="color:#c9d1d9;">{{ currentCollector }}</span>
-            <span style="color:#8b949e;">{{ progressCurrent }}/{{ progressTotal }}</span>
-          </div>
-          <el-progress
-            :percentage="progressPercent"
-            :stroke-width="20"
-            :text-inside="true"
-            status="success"
-          />
-          <div style="color:#8b949e;font-size:12px;margin-top:4px;">
-            当前: {{ currentSymbol }}
-          </div>
-        </div>
-
-        <!-- Real-time Log Stream -->
-        <div v-if="collecting || streamLogs.length > 0"
-             style="background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:12px;max-height:300px;overflow-y:auto;margin:16px 0;">
-          <div v-for="(log, i) in streamLogs" :key="i"
-               :style="{color: log.level === 'error' ? '#f85149' : '#8b949e', 'font-size': '12px', 'line-height': '1.8'}">
-            <span style="color:#58a6ff;">[{{ log.time }}]</span>
-            <span :style="{color: log.level === 'error' ? '#f85149' : '#7ee787'}">[{{ log.collector }}]</span>
-            {{ log.message }}
-          </div>
-          <div ref="logEnd"></div>
-        </div>
-
         <!-- Collectors Table -->
         <el-table :data="filteredCollectors" stripe style="width:100%;" max-height="600" :header-cell-style="{ background:'#0d1117',color:'#c9d1d9',borderColor:'#30363d' }" :cell-style="{ background:'#161b22',color:'#c9d1d9',borderColor:'#30363d' }">
           <el-table-column type="expand">
@@ -519,6 +490,37 @@ onUnmounted(() => {
 
       <!-- Tab 2: Logs -->
       <el-tab-pane label="采集日志" name="logs">
+        <!-- Progress Bar (batch collection) -->
+        <div v-if="collecting" style="margin:0 0 16px 0;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span style="color:#c9d1d9;">{{ currentCollector }}</span>
+            <span style="color:#8b949e;">{{ progressCurrent }}/{{ progressTotal }}</span>
+          </div>
+          <el-progress
+            :percentage="progressPercent"
+            :stroke-width="20"
+            :text-inside="true"
+            status="success"
+          />
+          <div style="color:#8b949e;font-size:12px;margin-top:4px;">
+            当前: {{ currentSymbol }}
+          </div>
+        </div>
+
+        <!-- Real-time Log Stream -->
+        <div v-if="collecting || streamLogs.length > 0"
+             style="background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:12px;max-height:300px;overflow-y:auto;margin-bottom:16px;">
+          <div style="color:#58a6ff;font-weight:bold;margin-bottom:8px;">实时日志</div>
+          <div v-for="(log, i) in streamLogs" :key="i"
+               :style="{color: log.level === 'error' ? '#f85149' : '#8b949e', 'font-size': '12px', 'line-height': '1.8'}">
+            <span style="color:#58a6ff;">[{{ log.time }}]</span>
+            <span :style="{color: log.level === 'error' ? '#f85149' : '#7ee787'}">[{{ log.collector }}]</span>
+            {{ log.message }}
+          </div>
+          <div ref="logEnd"></div>
+        </div>
+
+        <!-- History Logs Table -->
         <el-table :data="logs" stripe style="width:100%;" max-height="600" :header-cell-style="{ background:'#0d1117',color:'#c9d1d9',borderColor:'#30363d' }" :cell-style="{ background:'#161b22',color:'#c9d1d9',borderColor:'#30363d' }">
           <el-table-column prop="time" label="时间" min-width="180">
             <template #default="{ row }">

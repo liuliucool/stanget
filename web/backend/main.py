@@ -27,10 +27,19 @@ def on_startup():
     from sqlalchemy import text, inspect as sa_inspect
     inspector = sa_inspect(engine)
     with engine.connect() as conn:
+        # collector_registry.fields
         existing_cols = {c["name"] for c in inspector.get_columns("collector_registry")}
         if "fields" not in existing_cols:
             conn.execute(text("ALTER TABLE collector_registry ADD COLUMN fields JSON"))
             conn.commit()
+
+        # stock_ohlcv: amount, amplitude, change_pct, change
+        if "stock_ohlcv" in inspector.get_table_names():
+            ohlcv_cols = {c["name"] for c in inspector.get_columns("stock_ohlcv")}
+            for col in ["amount", "amplitude", "change_pct", "change"]:
+                if col not in ohlcv_cols:
+                    conn.execute(text(f"ALTER TABLE stock_ohlcv ADD COLUMN {col} REAL"))
+                    conn.commit()
 
     # Seed default prompts
     from web.backend.services.prompt_service import seed_default_prompts

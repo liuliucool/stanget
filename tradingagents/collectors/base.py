@@ -1,0 +1,124 @@
+"""BaseCollector ABC and ValidationResult for the data collection framework."""
+
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+from datetime import datetime
+
+import pandas as pd
+
+
+class ValidationResult:
+    """Accumulates errors and warnings produced during data validation.
+
+    ``is_valid`` is ``True`` unless at least one error has been added.
+    """
+
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+        self.is_valid: bool = True
+
+    # ------------------------------------------------------------------
+    # Mutation helpers
+    # ------------------------------------------------------------------
+
+    def add_error(self, msg: str) -> None:
+        """Record a serious issue.  Sets ``is_valid`` to ``False``."""
+        self.errors.append(msg)
+        self.is_valid = False
+
+    def add_warning(self, msg: str) -> None:
+        """Record a minor issue.  ``is_valid`` remains ``True``."""
+        self.warnings.append(msg)
+
+    def merge(self, other: ValidationResult) -> None:
+        """Merge another *ValidationResult* into this one."""
+        self.errors.extend(other.errors)
+        self.warnings.extend(other.warnings)
+        if other.errors:
+            self.is_valid = False
+
+    # ------------------------------------------------------------------
+    # Serialisation
+    # ------------------------------------------------------------------
+
+    def to_dict(self) -> dict:
+        return {
+            "is_valid": self.is_valid,
+            "errors": list(self.errors),
+            "warnings": list(self.warnings),
+        }
+
+
+class BaseCollector(ABC):
+    """Abstract base class for all data collectors.
+
+    Subclasses **must** set the following class attributes:
+
+    * ``name`` -- unique identifier (e.g. ``"stock_zh_a_hist"``)
+    * ``display_name`` -- human-readable Chinese name
+    * ``category`` -- logical grouping (e.g. ``"core_stock_apis"``)
+    * ``target_table`` -- destination DB table name
+    * ``params_schema`` -- JSON Schema describing configurable parameters
+
+    Subclasses **must** implement:
+
+    * ``collect(params) -> DataFrame``
+    * ``map_fields(raw_df) -> DataFrame``
+    """
+
+    # --- class attributes (set by subclasses) ---
+    name: str
+    display_name: str
+    category: str
+    target_table: str
+    params_schema: dict
+
+    # ------------------------------------------------------------------
+    # Abstract interface
+    # ------------------------------------------------------------------
+
+    @abstractmethod
+    async def collect(self, params: dict) -> pd.DataFrame:
+        """Execute data collection and return a raw DataFrame."""
+
+    @abstractmethod
+    def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
+        """Rename raw columns to standard field names."""
+
+    # ------------------------------------------------------------------
+    # Default implementations
+    # ------------------------------------------------------------------
+
+    async def collect_incremental(
+        self, params: dict, last_sync: datetime
+    ) -> pd.DataFrame:
+        """Collect only data newer than *last_sync*.
+
+        The default implementation delegates to :meth:`collect` after
+        injecting ``start_date`` derived from *last_sync*.
+        """
+        adjusted = dict(params)
+        adjusted.setdefault("start_date", last_sync.strftime("%Y%m%d"))
+        return await self.collect(adjusted)
+
+    def validate(self, df: pd.DataFrame) -> ValidationResult:
+        """Validate collected data.  Default returns a valid result."""
+        return ValidationResult()
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+
+    def get_default_params(self) -> dict:
+        """Extract default values from ``params_schema``.
+
+        Only properties that declare a ``"default"`` key are included.
+        """
+        defaults: dict = {}
+        properties = self.params_schema.get("properties", {})
+        for key, schema in properties.items():
+            if "default" in schema:
+                defaults[key] = schema["default"]
+        return defaults

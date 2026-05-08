@@ -58,6 +58,8 @@ class BaseCollector(ABC):
 
     * ``name`` -- unique identifier (e.g. ``"stock_zh_a_hist"``)
     * ``display_name`` -- human-readable Chinese name
+    * ``description`` -- Chinese summary of what data this collector fetches
+    * ``fields`` -- list of standard field names this collector produces
     * ``category`` -- logical grouping (e.g. ``"core_stock_apis"``)
     * ``target_table`` -- destination DB table name
     * ``params_schema`` -- JSON Schema describing configurable parameters
@@ -71,6 +73,8 @@ class BaseCollector(ABC):
     # --- class attributes (set by subclasses) ---
     name: str
     display_name: str
+    description: str
+    fields: list[str]
     category: str
     target_table: str
     params_schema: dict
@@ -92,13 +96,16 @@ class BaseCollector(ABC):
     # ------------------------------------------------------------------
 
     async def collect_incremental(
-        self, params: dict, last_sync: datetime
+        self, params: dict, last_sync: datetime | None
     ) -> pd.DataFrame:
         """Collect only data newer than *last_sync*.
 
         The default implementation delegates to :meth:`collect` after
         injecting ``start_date`` derived from *last_sync*.
+        If *last_sync* is ``None``, falls back to a full collect.
         """
+        if last_sync is None:
+            return await self.collect(params)
         adjusted = dict(params)
         adjusted.setdefault("start_date", last_sync.strftime("%Y%m%d"))
         return await self.collect(adjusted)

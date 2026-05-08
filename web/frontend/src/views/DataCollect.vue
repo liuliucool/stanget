@@ -74,11 +74,7 @@ const configs = ref<any[]>([])
 // WebSocket / progress / streaming logs
 const ws = ref<WebSocket | null>(null)
 const collecting = ref(false)
-const progressCurrent = ref(0)
-const progressTotal = ref(0)
-const progressPercent = ref(0)
-const currentSymbol = ref('')
-const currentCollector = ref('')
+const collectorProgress = ref<Record<string, { current: number; total: number; symbol: string }>>({})
 const streamLogs = ref<Array<{ time: string; level: string; collector: string; message: string }>>([])
 const logEnd = ref<HTMLElement | null>(null)
 
@@ -278,6 +274,25 @@ async function resetConfig() {
   }
 }
 
+// ---------- Cancel ----------
+async function cancelAll() {
+  try {
+    await api.post('/collectors/cancel-all')
+    ElMessage.success('已发送终止信号')
+  } catch (e: any) {
+    ElMessage.error(e.response?.data?.detail || '终止失败')
+  }
+}
+
+async function cancelCollector(name: string) {
+  try {
+    await api.post(`/collectors/${name}/cancel`)
+    ElMessage.success(`已发送终止信号: ${name}`)
+  } catch (e: any) {
+    ElMessage.error(e.response?.data?.detail || '终止失败')
+  }
+}
+
 // ---------- Helpers ----------
 function statusTag(status: string) {
   if (status === 'ok') return { type: 'success', text: '正常' }
@@ -329,11 +344,11 @@ function connectWS() {
         const data = JSON.parse(event.data)
         if (data.type === 'progress') {
           collecting.value = true
-          progressCurrent.value = data.current
-          progressTotal.value = data.total
-          progressPercent.value = data.total > 0 ? Math.round((data.current / data.total) * 100) : 0
-          currentSymbol.value = data.symbol || ''
-          currentCollector.value = data.collector || ''
+          collectorProgress.value[data.collector] = {
+            current: data.current,
+            total: data.total,
+            symbol: data.symbol || '',
+          }
         } else if (data.type === 'log') {
           streamLogs.value.push({
             time: new Date().toLocaleTimeString(),
@@ -343,7 +358,10 @@ function connectWS() {
           })
           nextTick(() => logEnd.value?.scrollIntoView({ behavior: 'smooth' }))
         } else if (data.type === 'complete') {
-          collecting.value = false
+          delete collectorProgress.value[data.collector]
+          if (Object.keys(collectorProgress.value).length === 0) {
+            collecting.value = false
+          }
           streamLogs.value.push({
             time: new Date().toLocaleTimeString(),
             level: 'info',
@@ -382,8 +400,11 @@ onUnmounted(() => {
   <div class="data-collect-page">
     <!-- Header -->
     <div class="page-header">
-      <h2 class="page-title">数据采集管理</h2>
-      <el-button type="primary" :loading="runAllLoading" @click="runAll">全部采集</el-button>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <h2 class="page-title">数据采集管理</h2>
+        <el-button v-if="collecting" type="danger" plain size="small" @click="cancelAll">终止全部</el-button>
+      </div>
+      <el-button type="primary" :loading="runAllLoading" @click="runAll" :disabled="collecting">全部采集</el-button>
     </div>
 
     <!-- Enhanced Stats Cards -->
@@ -479,9 +500,12 @@ onUnmounted(() => {
               {{ formatRecords(row.last_count) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="180" fixed="right">
+          <el-table-column label="操作" width="220" fixed="right">
             <template #default="{ row }">
-              <el-button size="small" type="primary" :loading="runningMap[row.name]" @click="runCollector(row.name)">采集</el-button>
+              <el-button v-if="collectorProgress[row.name]" size="small" type="danger" plain
+                         @click="cancelCollector(row.name)">终止</el-button>
+              <el-button v-else size="small" type="primary" :loading="runningMap[row.name]"
+                         @click="runCollector(row.name)">采集</el-button>
               <el-button size="small" @click="openConfig(row)">配置</el-button>
             </template>
           </el-table-column>
@@ -490,20 +514,24 @@ onUnmounted(() => {
 
       <!-- Tab 2: Logs -->
       <el-tab-pane label="采集日志" name="logs">
-        <!-- Progress Bar (batch collection) -->
+        <!-- Per-collector Progress Bars -->
         <div v-if="collecting" style="margin:0 0 16px 0;">
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-            <span style="color:#c9d1d9;">{{ currentCollector }}</span>
-            <span style="color:#8b949e;">{{ progressCurrent }}/{{ progressTotal }}</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="color:#58a6ff;font-weight:bold;">采集进度</span>
+            <el-button size="small" type="danger" plain @click="cancelAll">终止全部</el-button>
           </div>
-          <el-progress
-            :percentage="progressPercent"
-            :stroke-width="20"
-            :text-inside="true"
-            status="success"
-          />
-          <div style="color:#8b949e;font-size:12px;margin-top:4px;">
-            当前: {{ currentSymbol }}
+
+          <div v-for="(prog, colName) in collectorProgress" :key="colName"
+               style="margin-bottom:8px;background:#161b22;border:1px solid #30363d;border-radius:6px;padding:10px 14px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="color:#c9d1d9;font-size:13px;">{{ colName }}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="color:#8b949e;font-size:12px;">{{ prog.current }}/{{ prog.total }}</span>
+                <el-button size="small" type="danger" plain @click="cancelCollector(String(colName))" style="padding:2px 8px;">终止</el-button>
+              </div>
+            </div>
+            <el-progress :percentage="Math.round((prog.current / prog.total) * 100)" :stroke-width="14" :text-inside="true" />
+            <div style="color:#8b949e;font-size:11px;margin-top:2px;">当前: {{ prog.symbol }}</div>
           </div>
         </div>
 

@@ -42,6 +42,8 @@ class CollectorService:
                     CollectorRegistryModel(
                         name=collector_cls.name,
                         display_name=collector_cls.display_name,
+                        description=getattr(collector_cls, "description", None),
+                        fields=getattr(collector_cls, "fields", None),
                         category=collector_cls.category,
                         params_schema=collector_cls.params_schema,
                         default_params=instance.get_default_params(),
@@ -49,6 +51,15 @@ class CollectorService:
                         akshare_func=collector_cls.name,
                     )
                 )
+            else:
+                # Update description/fields if missing
+                updated = False
+                if not existing.description and getattr(collector_cls, "description", None):
+                    existing.description = collector_cls.description
+                    updated = True
+                if not existing.fields and getattr(collector_cls, "fields", None):
+                    existing.fields = collector_cls.fields
+                    updated = True
         db.commit()
 
     # ------------------------------------------------------------------
@@ -70,6 +81,8 @@ class CollectorService:
                 {
                     "name": r.name,
                     "display_name": r.display_name,
+                    "description": r.description,
+                    "fields": r.fields,
                     "category": r.category,
                     "is_enabled": r.is_enabled,
                     "params_schema": r.params_schema,
@@ -239,6 +252,132 @@ class CollectorService:
             log.duration_ms = int((time.time() - start_time) * 1000)
             db.commit()
             raise
+
+    async def run_collector_batch(
+        self,
+        db: Session,
+        name: str,
+        params: dict | None = None,
+        force: bool = False,
+        progress_callback=None,
+    ) -> dict:
+        """Run a collector in batch mode (all A-share stocks).
+
+        For collectors that have a ``symbol`` parameter, this will:
+        1. Get all A-share stock codes via ``ak.stock_zh_a_spot_em()``
+        2. Run the collector for each stock with semaphore concurrency control
+        3. Report progress via callback (if provided)
+        """
+        import asyncio
+
+        import akshare as ak
+
+        collector_cls = registry.get(name)
+        collector = collector_cls()
+
+        # Check if this collector has a symbol parameter
+        if "symbol" not in collector.params_schema:
+            # Not an individual-stock collector -- just run normally
+            return await self.run_collector(db, name, params, force)
+
+        # Get all A-share stock codes
+        def _get_all_stocks():
+            df = ak.stock_zh_a_spot_em()
+            return df["代码"].tolist()
+
+        all_symbols = await asyncio.to_thread(_get_all_stocks)
+        total = len(all_symbols)
+
+        # Create log entry
+        reg_record = (
+            db.query(CollectorRegistryModel)
+            .filter(CollectorRegistryModel.name == name)
+            .first()
+        )
+        if not reg_record:
+            raise ValueError(f"Collector {name} not in registry table")
+
+        log = CollectionLog(
+            collector_id=reg_record.id,
+            status="running",
+            params={**(params or {}), "batch_mode": True, "total_stocks": total},
+            started_at=datetime.utcnow(),
+        )
+        db.add(log)
+        db.commit()
+
+        # Semaphore for concurrency control
+        sem = asyncio.Semaphore(5)
+        completed = 0
+        failed = 0
+        failed_symbols: list[str] = []
+
+        async def _collect_one(symbol: str):
+            nonlocal completed, failed
+            async with sem:
+                try:
+                    effective_params = {
+                        **collector.get_default_params(),
+                        **(params or {}),
+                        "symbol": symbol,
+                    }
+                    df = await collector.collect(effective_params)
+                    df = collector.map_fields(df)
+                    count = self._upsert(db, collector.target_table, df, force)
+                    completed += 1
+                    if progress_callback:
+                        await progress_callback(
+                            {
+                                "type": "progress",
+                                "collector": name,
+                                "current": completed,
+                                "total": total,
+                                "symbol": symbol,
+                                "count": count,
+                            }
+                        )
+                except Exception as e:
+                    failed += 1
+                    failed_symbols.append(symbol)
+                    completed += 1
+                    if progress_callback:
+                        await progress_callback(
+                            {
+                                "type": "log",
+                                "level": "error",
+                                "collector": name,
+                                "message": f"{symbol} 采集失败: {str(e)[:100]}",
+                            }
+                        )
+
+        # Run all with concurrency
+        start_time = time.time()
+        tasks = [asyncio.create_task(_collect_one(s)) for s in all_symbols]
+        await asyncio.gather(*tasks)
+
+        # Update log
+        log.status = "success" if failed == 0 else "partial"
+        log.records_count = completed - failed
+        log.completed_at = datetime.utcnow()
+        log.duration_ms = int((time.time() - start_time) * 1000)
+        if failed_symbols:
+            log.error_message = (
+                f"{failed} stocks failed: {', '.join(failed_symbols[:20])}"
+            )
+        db.commit()
+
+        result = {
+            "status": log.status,
+            "total": total,
+            "completed": completed,
+            "failed": failed,
+            "duration_ms": log.duration_ms,
+        }
+
+        if progress_callback:
+            await progress_callback({"type": "complete", "collector": name, **result})
+
+        return result
 
     async def run_all(
         self, db: Session, force: bool = False

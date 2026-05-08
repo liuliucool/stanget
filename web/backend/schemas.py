@@ -143,3 +143,53 @@ class PromptResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# --- Collector ---
+class CollectorResponse(BaseModel):
+    name: str
+    display_name: str
+    description: Optional[str] = None
+    fields: Optional[list[str]] = None
+    category: str
+    is_enabled: bool
+    params_schema: Optional[dict] = None
+    default_params: Optional[dict] = None
+    target_table: Optional[str] = None
+    last_sync: Optional[str] = None
+    last_status: Optional[str] = None
+    last_count: int = 0
+
+
+class RunCollectorRequest(BaseModel):
+    params: Optional[dict] = None
+    force: bool = False
+
+
+class RunAllRequest(BaseModel):
+    force: bool = False
+
+
+class CollectionLogResponse(BaseModel):
+    id: int
+    collector_id: int
+    status: str
+    params: Optional[dict] = None
+    records_count: int = 0
+    error_message: Optional[str] = None
+    started_at: Optional[str] = None
+    completed_at: Optional[str] = None
+    duration_ms: Optional[int] = None
+
+
+class BatchRunResponse(BaseModel):
+    status: str
+    total: int
+    completed: int
+    failed: int
+    duration_ms: int
+
+
+class DataStatsResponse(BaseModel):
+    tables: list[dict]
+    total_records: int

@@ -16,9 +16,6 @@ TABLE_SCHEMAS: dict[str, dict[str, str]] = {
         "symbol": "TEXT",
         "name": "TEXT",
         "market": "TEXT",
-        "industry": "TEXT",
-        "price": "REAL",
-        "change_pct": "REAL",
     },
     # 1. 行情数据 (OHLCV)
     "stock_ohlcv": {

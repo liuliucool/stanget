@@ -19,6 +19,7 @@ from ..schemas import (
     RunCollectorRequest,
 )
 from ..services.collector_service import CollectorService
+from .ws import broadcast_collection_event
 from tradingagents.dataflows.db_models import CollectorRegistry as CollectorRegistryModel
 
 logger = logging.getLogger(__name__)
@@ -153,7 +154,10 @@ async def run_collector_batch(
     if not reg:
         raise HTTPException(status_code=404, detail=f"Collector '{name}' not found")
     try:
-        result = await service.run_collector_batch(db, name, body.params, body.force)
+        result = await service.run_collector_batch(
+            db, name, body.params, body.force,
+            progress_callback=broadcast_collection_event,
+        )
         return result
     except Exception as e:
         logger.exception("Collector '%s' batch run failed", name)

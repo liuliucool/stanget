@@ -1,13 +1,11 @@
-import json
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-from typing import Dict, Set
 
 router = APIRouter()
 
 
 class ConnectionManager:
     def __init__(self):
-        self.active: Dict[int, Set[WebSocket]] = {}
+        self.active: dict[int, set[WebSocket]] = {}
 
     async def connect(self, task_id: int, ws: WebSocket):
         await ws.accept()
@@ -48,3 +46,33 @@ async def ws_analysis(websocket: WebSocket, task_id: int):
 
 async def broadcast_status(task_id: int, message: dict):
     await manager.broadcast(task_id, message)
+
+
+# ---------------------------------------------------------------------------
+# Collection progress WebSocket
+# ---------------------------------------------------------------------------
+
+_collection_ws_clients: set[WebSocket] = set()  # type: ignore[assignment]
+
+
+@router.websocket("/collectors")
+async def ws_collectors(websocket: WebSocket):
+    await websocket.accept()
+    _collection_ws_clients.add(websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        _collection_ws_clients.discard(websocket)
+
+
+async def broadcast_collection_event(event: dict):
+    """Broadcast a collection event to all connected WS clients."""
+    dead: list[WebSocket] = []
+    for ws in _collection_ws_clients:
+        try:
+            await ws.send_json(event)
+        except Exception:
+            dead.append(ws)
+    for ws in dead:
+        _collection_ws_clients.discard(ws)

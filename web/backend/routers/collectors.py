@@ -13,12 +13,16 @@ from ..models import User
 from ..schemas import (
     BatchRunResponse,
     CollectorResponse,
+    CollectorConfigItem,
+    CollectorConfigUpdate,
     CollectionLogResponse,
     DataStatsResponse,
     RunAllRequest,
     RunCollectorRequest,
+    SyncSuggestion,
 )
 from ..services.collector_service import CollectorService
+from ..services.config_service import ConfigService
 from .ws import broadcast_collection_event
 from tradingagents.dataflows.db_models import CollectorRegistry as CollectorRegistryModel
 
@@ -26,6 +30,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 service = CollectorService()
+config_service = ConfigService()
 
 
 # ---------------------------------------------------------------------------
@@ -40,6 +45,15 @@ async def list_collectors(
 ):
     """List all registered collectors with status."""
     return service.list_collectors(db)
+
+
+@router.get("/suggestions", response_model=list[SyncSuggestion])
+async def get_suggestions(
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Return sync suggestions based on data freshness."""
+    return service.get_sync_suggestions(db)
 
 
 @router.get("/stats", response_model=DataStatsResponse)
@@ -60,6 +74,60 @@ async def get_logs(
 ):
     """Get collection logs, optionally filtered by collector."""
     return service.get_collection_logs(db, collector, limit)
+
+
+# ---------------------------------------------------------------------------
+# Configuration management
+# ---------------------------------------------------------------------------
+
+
+@router.get("/config", response_model=list[CollectorConfigItem])
+async def get_all_config(
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Return all collector configuration entries."""
+    return config_service.get_all(db)
+
+
+@router.get("/config/{key}")
+async def get_config(
+    key: str,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Get a single config value by key."""
+    val = config_service.get(db, key)
+    if val is None:
+        raise HTTPException(status_code=404, detail=f"Config key '{key}' not found")
+    return {"key": key, "value": val}
+
+
+@router.put("/config/{key}")
+async def update_config_value(
+    key: str,
+    body: CollectorConfigUpdate,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Create or update a config value."""
+    config_service.set(db, key, body.value)
+    return {"key": key, "value": body.value}
+
+
+@router.post("/config/reset")
+async def reset_config(
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Reset all configs to default values."""
+    config_service.reset_all(db)
+    return {"message": "配置已重置为默认值"}
+
+
+# ---------------------------------------------------------------------------
+# Collector detail
+# ---------------------------------------------------------------------------
 
 
 @router.get("/{name}", response_model=CollectorResponse)
@@ -224,3 +292,42 @@ async def toggle_collector(
         "name": reg.name,
         "is_enabled": reg.is_enabled,
     }
+
+
+# ---------------------------------------------------------------------------
+# Backup management
+# ---------------------------------------------------------------------------
+
+
+@router.get("/backups")
+async def list_backups(
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """List all backup tables."""
+    return service.list_backups(db)
+
+
+@router.post("/{table}/restore")
+async def restore_backup(
+    table: str,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Restore a table from its backup."""
+    try:
+        count = service.restore_backup(db, table)
+        return {"restored": count}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.delete("/backups/{table}")
+async def delete_backup(
+    table: str,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Delete a backup table."""
+    service.delete_backup(db, table)
+    return {"deleted": table}

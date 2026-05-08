@@ -16,6 +16,8 @@ from tradingagents.dataflows.db_models import (
     DataCollectionBase,
 )
 
+_running_collectors: set[str] = set()
+
 
 class CollectorService:
     """Orchestrates data collection tasks."""
@@ -131,6 +133,64 @@ class CollectorService:
                 )
         return {"tables": stats, "total_records": total_records}
 
+    def get_sync_suggestions(self, db: Session) -> list[dict]:
+        """Return sync suggestions based on data freshness."""
+        suggestions = []
+        skip_tables = {"collector_registry", "collection_log", "collector_config"}
+
+        for table_name in DataCollectionBase.metadata.tables:
+            if table_name in skip_tables:
+                continue
+            try:
+                count = db.execute(
+                    text(f"SELECT COUNT(*) FROM {table_name}")
+                ).scalar()
+                last = db.execute(
+                    text(f"SELECT MAX(collected_at) FROM {table_name}")
+                ).scalar()
+
+                if count == 0:
+                    level = "critical"
+                    reason = "表中无数据，必须同步"
+                elif last is None:
+                    level = "warning"
+                    reason = "无采集时间记录"
+                else:
+                    if isinstance(last, str):
+                        last = datetime.fromisoformat(last)
+                    age_hours = (datetime.utcnow() - last).total_seconds() / 3600
+                    if age_hours > 72:
+                        level = "warning"
+                        reason = f"数据已 {int(age_hours / 24)} 天未更新"
+                    elif age_hours > 24:
+                        level = "info"
+                        reason = f"数据已 {int(age_hours)} 小时未更新"
+                    else:
+                        continue
+
+                collector = db.query(CollectorRegistryModel).filter(
+                    CollectorRegistryModel.target_table == table_name
+                ).first()
+
+                suggestions.append({
+                    "table": table_name,
+                    "collector": collector.name if collector else None,
+                    "collector_display": (
+                        collector.display_name if collector else table_name
+                    ),
+                    "level": level,
+                    "reason": reason,
+                    "last_updated": last.isoformat() if last else None,
+                    "record_count": count,
+                })
+            except Exception:
+                continue
+
+        return sorted(
+            suggestions,
+            key=lambda x: {"critical": 0, "warning": 1, "info": 2}[x["level"]],
+        )
+
     # ------------------------------------------------------------------
     # Collection logs
     # ------------------------------------------------------------------
@@ -185,73 +245,79 @@ class CollectorService:
         - ``force=False``: incremental (only new data)
         - ``force=True``: full sync (overwrite existing)
         """
-        # Get collector class from registry
-        collector_cls = registry.get(name)
-        collector = collector_cls()
-
-        # Merge default params with user params
-        effective_params = {**collector.get_default_params(), **(params or {})}
-
-        # Get collector_registry record
-        reg_record = (
-            db.query(CollectorRegistryModel)
-            .filter(CollectorRegistryModel.name == name)
-            .first()
-        )
-        if not reg_record:
-            raise ValueError(f"Collector {name} not in registry table")
-
-        # Create log entry
-        log = CollectionLog(
-            collector_id=reg_record.id,
-            status="running",
-            params=effective_params,
-            started_at=datetime.utcnow(),
-        )
-        db.add(log)
-        db.commit()
-
-        start_time = time.time()
+        if name in _running_collectors:
+            raise ValueError(f"采集器 {name} 正在运行中，请等待完成后再试")
+        _running_collectors.add(name)
         try:
-            # Collect data
-            if force:
-                df = await collector.collect_with_retry(effective_params)
-            else:
-                last_sync = self._get_last_sync(db, name)
-                df = await collector.collect_incremental(
-                    effective_params, last_sync
-                )
+            # Get collector class from registry
+            collector_cls = registry.get(name)
+            collector = collector_cls()
 
-            # Map fields
-            df = collector.map_fields(df)
+            # Merge default params with user params
+            effective_params = {**collector.get_default_params(), **(params or {})}
 
-            # Validate
-            validation = collector.validate(df)
+            # Get collector_registry record
+            reg_record = (
+                db.query(CollectorRegistryModel)
+                .filter(CollectorRegistryModel.name == name)
+                .first()
+            )
+            if not reg_record:
+                raise ValueError(f"Collector {name} not in registry table")
 
-            # Upsert to DB
-            count = self._upsert(db, collector.target_table, df, force)
-
-            # Update log
-            log.status = "success" if validation.is_valid else "partial"
-            log.records_count = count
-            log.completed_at = datetime.utcnow()
-            log.duration_ms = int((time.time() - start_time) * 1000)
+            # Create log entry
+            log = CollectionLog(
+                collector_id=reg_record.id,
+                status="running",
+                params=effective_params,
+                started_at=datetime.utcnow(),
+            )
+            db.add(log)
             db.commit()
 
-            return {
-                "status": log.status,
-                "count": count,
-                "duration_ms": log.duration_ms,
-                "warnings": validation.warnings,
-                "errors": validation.errors,
-            }
-        except Exception as e:
-            log.status = "failed"
-            log.error_message = str(e)
-            log.completed_at = datetime.utcnow()
-            log.duration_ms = int((time.time() - start_time) * 1000)
-            db.commit()
-            raise
+            start_time = time.time()
+            try:
+                # Collect data
+                if force:
+                    df = await collector.collect_with_retry(effective_params)
+                else:
+                    last_sync = self._get_last_sync(db, name)
+                    df = await collector.collect_incremental(
+                        effective_params, last_sync
+                    )
+
+                # Map fields
+                df = collector.map_fields(df)
+
+                # Validate
+                validation = collector.validate(df)
+
+                # Upsert to DB
+                count = self._upsert(db, collector.target_table, df, force)
+
+                # Update log
+                log.status = "success" if validation.is_valid else "partial"
+                log.records_count = count
+                log.completed_at = datetime.utcnow()
+                log.duration_ms = int((time.time() - start_time) * 1000)
+                db.commit()
+
+                return {
+                    "status": log.status,
+                    "count": count,
+                    "duration_ms": log.duration_ms,
+                    "warnings": validation.warnings,
+                    "errors": validation.errors,
+                }
+            except Exception as e:
+                log.status = "failed"
+                log.error_message = str(e)
+                log.completed_at = datetime.utcnow()
+                log.duration_ms = int((time.time() - start_time) * 1000)
+                db.commit()
+                raise
+        finally:
+            _running_collectors.discard(name)
 
     async def run_collector_batch(
         self,
@@ -272,124 +338,130 @@ class CollectorService:
 
         import akshare as ak
 
-        collector_cls = registry.get(name)
-        collector = collector_cls()
+        if name in _running_collectors:
+            raise ValueError(f"采集器 {name} 正在运行中，请等待完成后再试")
+        _running_collectors.add(name)
+        try:
+            collector_cls = registry.get(name)
+            collector = collector_cls()
 
-        # Check if this collector has a symbol parameter
-        if "symbol" not in collector.params_schema:
-            # Not an individual-stock collector -- just run normally
-            return await self.run_collector(db, name, params, force)
+            # Check if this collector has a symbol parameter
+            if "symbol" not in collector.params_schema:
+                # Not an individual-stock collector -- just run normally
+                return await self.run_collector(db, name, params, force)
 
-        # Get stock list from local DB instead of calling API each time
-        stock_list_table = DataCollectionBase.metadata.tables.get("stock_list")
-        all_symbols = []
-        if stock_list_table is not None:
-            try:
-                result = db.execute(text("SELECT symbol FROM stock_list"))
-                all_symbols = [row[0] for row in result.fetchall()]
-            except Exception:
-                all_symbols = []
-
-        if not all_symbols:
-            # Fallback: fetch from API
-            def _get_all_stocks():
-                df = ak.stock_zh_a_spot_em()
-                return df["代码"].tolist()
-
-            all_symbols = await asyncio.to_thread(_get_all_stocks)
-
-        total = len(all_symbols)
-
-        # Create log entry
-        reg_record = (
-            db.query(CollectorRegistryModel)
-            .filter(CollectorRegistryModel.name == name)
-            .first()
-        )
-        if not reg_record:
-            raise ValueError(f"Collector {name} not in registry table")
-
-        log = CollectionLog(
-            collector_id=reg_record.id,
-            status="running",
-            params={**(params or {}), "batch_mode": True, "total_stocks": total},
-            started_at=datetime.utcnow(),
-        )
-        db.add(log)
-        db.commit()
-
-        # Semaphore for concurrency control
-        sem = asyncio.Semaphore(5)
-        completed = 0
-        failed = 0
-        failed_symbols: list[str] = []
-
-        async def _collect_one(symbol: str):
-            nonlocal completed, failed
-            async with sem:
+            # Get stock list from local DB instead of calling API each time
+            stock_list_table = DataCollectionBase.metadata.tables.get("stock_list")
+            all_symbols = []
+            if stock_list_table is not None:
                 try:
-                    effective_params = {
-                        **collector.get_default_params(),
-                        **(params or {}),
-                        "symbol": symbol,
-                    }
-                    df = await collector.collect_with_retry(effective_params)
-                    df = collector.map_fields(df)
-                    count = self._upsert(db, collector.target_table, df, force)
-                    completed += 1
-                    if progress_callback:
-                        await progress_callback(
-                            {
-                                "type": "progress",
-                                "collector": name,
-                                "current": completed,
-                                "total": total,
-                                "symbol": symbol,
-                                "count": count,
-                            }
-                        )
-                except Exception as e:
-                    failed += 1
-                    failed_symbols.append(symbol)
-                    completed += 1
-                    if progress_callback:
-                        await progress_callback(
-                            {
-                                "type": "log",
-                                "level": "error",
-                                "collector": name,
-                                "message": f"{symbol} 采集失败: {str(e)[:100]}",
-                            }
-                        )
+                    result = db.execute(text("SELECT symbol FROM stock_list"))
+                    all_symbols = [row[0] for row in result.fetchall()]
+                except Exception:
+                    all_symbols = []
 
-        # Run all with concurrency
-        start_time = time.time()
-        tasks = [asyncio.create_task(_collect_one(s)) for s in all_symbols]
-        await asyncio.gather(*tasks)
+            if not all_symbols:
+                # Fallback: fetch from API
+                def _get_all_stocks():
+                    df = ak.stock_zh_a_spot_em()
+                    return df["代码"].tolist()
 
-        # Update log
-        log.status = "success" if failed == 0 else "partial"
-        log.records_count = completed - failed
-        log.completed_at = datetime.utcnow()
-        log.duration_ms = int((time.time() - start_time) * 1000)
-        if failed_symbols:
-            log.error_message = (
-                f"{failed} stocks failed: {', '.join(failed_symbols[:20])}"
+                all_symbols = await asyncio.to_thread(_get_all_stocks)
+
+            total = len(all_symbols)
+
+            # Create log entry
+            reg_record = (
+                db.query(CollectorRegistryModel)
+                .filter(CollectorRegistryModel.name == name)
+                .first()
             )
-        db.commit()
+            if not reg_record:
+                raise ValueError(f"Collector {name} not in registry table")
 
-        result = {
-            "status": log.status,
-            "total": total,
-            "completed": completed,
-            "failed": failed,
-            "duration_ms": log.duration_ms,
-        }
+            log = CollectionLog(
+                collector_id=reg_record.id,
+                status="running",
+                params={**(params or {}), "batch_mode": True, "total_stocks": total},
+                started_at=datetime.utcnow(),
+            )
+            db.add(log)
+            db.commit()
 
-        if progress_callback:
-            await progress_callback({"type": "complete", "collector": name, **result})
+            # Semaphore for concurrency control
+            sem = asyncio.Semaphore(5)
+            completed = 0
+            failed = 0
+            failed_symbols: list[str] = []
 
-        return result
+            async def _collect_one(symbol: str):
+                nonlocal completed, failed
+                async with sem:
+                    try:
+                        effective_params = {
+                            **collector.get_default_params(),
+                            **(params or {}),
+                            "symbol": symbol,
+                        }
+                        df = await collector.collect_with_retry(effective_params)
+                        df = collector.map_fields(df)
+                        count = self._upsert(db, collector.target_table, df, force)
+                        completed += 1
+                        if progress_callback:
+                            await progress_callback(
+                                {
+                                    "type": "progress",
+                                    "collector": name,
+                                    "current": completed,
+                                    "total": total,
+                                    "symbol": symbol,
+                                    "count": count,
+                                }
+                            )
+                    except Exception as e:
+                        failed += 1
+                        failed_symbols.append(symbol)
+                        completed += 1
+                        if progress_callback:
+                            await progress_callback(
+                                {
+                                    "type": "log",
+                                    "level": "error",
+                                    "collector": name,
+                                    "message": f"{symbol} 采集失败: {str(e)[:100]}",
+                                }
+                            )
+
+            # Run all with concurrency
+            start_time = time.time()
+            tasks = [asyncio.create_task(_collect_one(s)) for s in all_symbols]
+            await asyncio.gather(*tasks)
+
+            # Update log
+            log.status = "success" if failed == 0 else "partial"
+            log.records_count = completed - failed
+            log.completed_at = datetime.utcnow()
+            log.duration_ms = int((time.time() - start_time) * 1000)
+            if failed_symbols:
+                log.error_message = (
+                    f"{failed} stocks failed: {', '.join(failed_symbols[:20])}"
+                )
+            db.commit()
+
+            result = {
+                "status": log.status,
+                "total": total,
+                "completed": completed,
+                "failed": failed,
+                "duration_ms": log.duration_ms,
+            }
+
+            if progress_callback:
+                await progress_callback({"type": "complete", "collector": name, **result})
+
+            return result
+        finally:
+            _running_collectors.discard(name)
 
     async def run_all(
         self, db: Session, force: bool = False
@@ -402,6 +474,11 @@ class CollectorService:
         )
         results: list[dict] = []
         for c in collectors:
+            if c.name in _running_collectors:
+                results.append(
+                    {"collector": c.name, "status": "skipped", "reason": "正在运行中"}
+                )
+                continue
             try:
                 result = await self.run_collector(db, c.name, force=force)
                 results.append({"collector": c.name, **result})
@@ -414,6 +491,55 @@ class CollectorService:
                     }
                 )
         return results
+
+    # ------------------------------------------------------------------
+    # Backup management
+    # ------------------------------------------------------------------
+
+    def _backup_table(self, db: Session, table_name: str) -> int:
+        """Backup table data before force sync. Returns backup row count."""
+        backup_name = f"{table_name}_backup"
+        try:
+            db.execute(text(f"DROP TABLE IF EXISTS {backup_name}"))
+            db.execute(text(f"CREATE TABLE {backup_name} AS SELECT * FROM {table_name}"))
+            count = db.execute(text(f"SELECT COUNT(*) FROM {backup_name}")).scalar()
+            db.commit()
+            return count
+        except Exception:
+            return 0
+
+    def list_backups(self, db: Session) -> list[dict]:
+        """List all backup tables."""
+        result = db.execute(text(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE '%_backup'"
+        )).all()
+        backups = []
+        for row in result:
+            name = row[0]
+            original = name.replace("_backup", "")
+            count = db.execute(text(f"SELECT COUNT(*) FROM {name}")).scalar()
+            backups.append({"backup_table": name, "original_table": original, "row_count": count})
+        return backups
+
+    def restore_backup(self, db: Session, table_name: str) -> int:
+        """Restore table from backup. Returns restored row count."""
+        backup_name = f"{table_name}_backup"
+        exists = db.execute(text(
+            f"SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='{backup_name}'"
+        )).scalar()
+        if not exists:
+            raise ValueError(f"备份表 {backup_name} 不存在")
+        db.execute(text(f"DELETE FROM {table_name}"))
+        db.execute(text(f"INSERT INTO {table_name} SELECT * FROM {backup_name}"))
+        count = db.execute(text(f"SELECT COUNT(*) FROM {table_name}")).scalar()
+        db.commit()
+        return count
+
+    def delete_backup(self, db: Session, table_name: str):
+        """Delete a backup table."""
+        backup_name = f"{table_name}_backup"
+        db.execute(text(f"DROP TABLE IF EXISTS {backup_name}"))
+        db.commit()
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -451,6 +577,9 @@ class CollectorService:
         """Insert or update rows into the target table.  Returns count."""
         if df.empty:
             return 0
+
+        if force:
+            self._backup_table(db, table_name)
 
         table = DataCollectionBase.metadata.tables[table_name]
         count = 0

@@ -2,7 +2,7 @@ import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .database import engine, Base
-from .routers import auth, analysis, config, users, reports, ws, stock, prompts, collectors
+from .routers import auth, analysis, config, users, reports, ws, stock, prompts, collectors, data_io
 
 app = FastAPI(title="TradingAgents API", version="1.0.0")
 
@@ -56,6 +56,15 @@ def on_startup():
     finally:
         db2.close()
 
+    # Seed default collector configs
+    from web.backend.services.config_service import ConfigService
+    config_service = ConfigService()
+    db3 = SessionLocal()
+    try:
+        config_service.seed_defaults(db3)
+    finally:
+        db3.close()
+
 
 app.include_router(auth.router, prefix="/api/auth", tags=["认证"])
 app.include_router(analysis.router, prefix="/api/analysis", tags=["分析任务"])
@@ -66,6 +75,7 @@ app.include_router(ws.router, prefix="/ws", tags=["WebSocket"])
 app.include_router(stock.router, prefix="/api/stock", tags=["行情数据"])
 app.include_router(prompts.router, prefix="/api/prompts", tags=["Prompt管理"])
 app.include_router(collectors.router, prefix="/api/collectors", tags=["数据采集"])
+app.include_router(data_io.router, prefix="/api/data", tags=["数据导入导出"])
 
 
 @app.get("/api/health")

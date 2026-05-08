@@ -193,3 +193,25 @@ class BatchRunResponse(BaseModel):
 class DataStatsResponse(BaseModel):
     tables: list[dict]
     total_records: int
+
+
+# --- Collector Config ---
+class CollectorConfigItem(BaseModel):
+    key: str
+    value: str
+    category: str = "general"
+    description: Optional[str] = None
+
+
+class CollectorConfigUpdate(BaseModel):
+    value: str
+
+
+class SyncSuggestion(BaseModel):
+    table: str
+    collector: Optional[str] = None
+    collector_display: Optional[str] = None
+    level: str  # critical/warning/info
+    reason: str
+    last_updated: Optional[str] = None
+    record_count: int = 0

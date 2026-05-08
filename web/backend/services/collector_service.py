@@ -3,19 +3,23 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from tradingagents.collectors.base import ensure_exchange_suffix
 from tradingagents.collectors.registry import registry
 from tradingagents.dataflows.db_models import (
     CollectionLog,
     CollectorRegistry as CollectorRegistryModel,
     DataCollectionBase,
 )
+
+logger = logging.getLogger(__name__)
 
 _running_collectors: set[str] = set()
 
@@ -852,3 +856,169 @@ class CollectorService:
             return str(result) if result else None
         except Exception:
             return None
+
+    # ------------------------------------------------------------------
+    # Smart incremental sync
+    # ------------------------------------------------------------------
+
+    async def run_collector_smart(
+        self,
+        db: Session,
+        name: str,
+        params: dict | None = None,
+        progress_callback=None,
+    ) -> dict:
+        """Smart incremental sync: check last date in DB, fetch from that date to today."""
+        collector_cls = registry.get(name)
+        collector = collector_cls()
+        effective_params = {**collector.get_default_params(), **(params or {})}
+
+        # Get last data date from DB
+        last_date = self.get_last_data_date(
+            db, collector.target_table, effective_params.get("symbol")
+        )
+
+        if last_date:
+            try:
+                last = datetime.strptime(str(last_date)[:10], "%Y-%m-%d")
+                start = (last + timedelta(days=1)).strftime("%Y%m%d")
+            except ValueError:
+                start = None
+
+            if start:
+                effective_params["start_date"] = start
+                effective_params["end_date"] = datetime.now().strftime("%Y%m%d")
+
+        # Run with incremental mode (force=False)
+        return await self.run_collector(db, name, effective_params, force=False)
+
+    async def run_collector_batch_smart(
+        self,
+        db: Session,
+        name: str,
+        params: dict | None = None,
+        progress_callback=None,
+    ) -> dict:
+        """Smart batch sync: for each stock, check last date and fetch from there."""
+        collector_cls = registry.get(name)
+        collector = collector_cls()
+
+        if "symbol" not in collector.params_schema:
+            # Market-level: just run smart sync directly
+            return await self.run_collector_smart(db, name, params, progress_callback)
+
+        # Get stock list
+        stock_list_table = DataCollectionBase.metadata.tables.get("stock_list")
+        all_symbols = []
+        if stock_list_table is not None:
+            try:
+                result = db.execute(text("SELECT symbol FROM stock_list"))
+                all_symbols = [row[0] for row in result.fetchall()]
+            except Exception:
+                all_symbols = []
+
+        if not all_symbols:
+            import akshare as ak
+
+            def _get_all_stocks():
+                df = ak.stock_info_a_code_name()
+                return df["code"].tolist()
+
+            all_symbols = await asyncio.to_thread(_get_all_stocks)
+
+        total = len(all_symbols)
+
+        # Create log entry
+        reg_record = (
+            db.query(CollectorRegistryModel)
+            .filter(CollectorRegistryModel.name == name)
+            .first()
+        )
+        log = CollectionLog(
+            collector_id=reg_record.id,
+            status="running",
+            params={**(params or {}), "smart_sync": True, "total_stocks": total},
+            started_at=datetime.utcnow(),
+        )
+        db.add(log)
+        db.commit()
+
+        sem = asyncio.Semaphore(5)
+        completed = 0
+        failed = 0
+
+        async def _collect_one(symbol: str):
+            nonlocal completed, failed
+            if is_cancelled(name):
+                return
+            async with sem:
+                if is_cancelled(name):
+                    return
+                try:
+                    sym = ensure_exchange_suffix(symbol)
+                    effective_params = {
+                        **collector.get_default_params(),
+                        **(params or {}),
+                        "symbol": sym,
+                    }
+
+                    # Check last date for this specific stock
+                    last_date = self.get_last_data_date(db, collector.target_table, sym)
+                    if last_date:
+                        try:
+                            last = datetime.strptime(str(last_date)[:10], "%Y-%m-%d")
+                            effective_params["start_date"] = (
+                                last + timedelta(days=1)
+                            ).strftime("%Y%m%d")
+                            effective_params["end_date"] = datetime.now().strftime(
+                                "%Y%m%d"
+                            )
+                        except ValueError:
+                            pass
+
+                    df = await collector.execute(effective_params)
+                    df = collector.map_fields(df)
+                    count = self._upsert(db, collector.target_table, df, force=False)
+                    completed += 1
+                    if progress_callback:
+                        await progress_callback(
+                            {
+                                "type": "progress",
+                                "collector": name,
+                                "current": completed,
+                                "total": total,
+                                "symbol": symbol,
+                                "count": count,
+                            }
+                        )
+                except Exception as e:
+                    failed += 1
+                    completed += 1
+                    if progress_callback:
+                        await progress_callback(
+                            {
+                                "type": "log",
+                                "level": "error",
+                                "collector": name,
+                                "message": f"{symbol} 采集失败: {str(e)[:100]}",
+                            }
+                        )
+
+        tasks = [asyncio.create_task(_collect_one(s)) for s in all_symbols]
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+        log.status = "success" if failed == 0 else "partial"
+        log.records_count = completed - failed
+        log.completed_at = datetime.utcnow()
+        log.duration_ms = int((time.time() - log.started_at.timestamp()) * 1000)
+        if failed > 0:
+            log.error_message = f"{failed} stocks failed"
+        db.commit()
+
+        return {
+            "status": log.status,
+            "total": total,
+            "completed": completed,
+            "failed": failed,
+            "duration_ms": log.duration_ms,
+        }

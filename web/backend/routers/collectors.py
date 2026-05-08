@@ -32,6 +32,7 @@ from ..services.collector_service import (
 from ..services.config_service import ConfigService
 from .ws import broadcast_collection_event
 from tradingagents.dataflows.db_models import CollectorRegistry as CollectorRegistryModel
+from tradingagents.collectors.registry import registry
 
 logger = logging.getLogger(__name__)
 
@@ -261,6 +262,38 @@ async def run_all(
 ):
     """Run all enabled collectors. Per-stock collectors use batch mode."""
     return await service.run_all(db, body.force, progress_callback=broadcast_collection_event)
+
+
+@router.post("/{name}/smart-sync")
+async def smart_sync_collector(
+    name: str,
+    body: RunCollectorRequest = RunCollectorRequest(),
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Smart incremental sync: fetch only data newer than what's in the DB."""
+    reg = (
+        db.query(CollectorRegistryModel)
+        .filter(CollectorRegistryModel.name == name)
+        .first()
+    )
+    if not reg:
+        raise HTTPException(status_code=404, detail=f"Collector '{name}' not found")
+    try:
+        collector_cls = registry.get(name)
+        collector = collector_cls()
+        has_symbol = "symbol" in collector.params_schema
+
+        if has_symbol:
+            result = await service.run_collector_batch_smart(
+                db, name, body.params, progress_callback=broadcast_collection_event
+            )
+        else:
+            result = await service.run_collector_smart(db, name, body.params)
+        return result
+    except Exception as e:
+        logger.exception("Smart sync failed for '%s'", name)
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post("/cancel-all")

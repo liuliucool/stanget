@@ -168,7 +168,8 @@ async function runCollector(name: string, force = false) {
     ElMessage.success(`${name} 同步完成`)
     await refreshAll()
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || `${name} 同步失败`)
+    // Error will appear in WebSocket log stream
+    console.error(`${name} failed:`, e)
   } finally {
     runningMap.value[name] = false
   }
@@ -181,7 +182,8 @@ async function runCollectorBatchForce(name: string) {
     ElMessage.success(`${name} 全市场覆盖同步完成`)
     await refreshAll()
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || `${name} 全市场覆盖同步失败`)
+    // Error will appear in WebSocket log stream
+    console.error(`${name} batch force failed:`, e)
   } finally {
     runningMap.value[name] = false
   }
@@ -194,7 +196,8 @@ async function runAll() {
     ElMessage.success('全部采集完成')
     await refreshAll()
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || '全部采集失败')
+    // Error will appear in WebSocket log stream
+    console.error('runAll failed:', e)
   } finally {
     runAllLoading.value = false
   }
@@ -214,7 +217,36 @@ async function submitConfig(force: boolean) {
     configDialogVisible.value = false
     await refreshAll()
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || '采集失败')
+    // Error will appear in WebSocket log stream
+    console.error('submitConfig failed:', e)
+  } finally {
+    configRunning.value = false
+  }
+}
+
+async function smartSync(name: string) {
+  runningMap.value[name] = true
+  try {
+    await api.post(`/collectors/${name}/smart-sync`, { params: {} })
+    ElMessage.success(`${name} 智能同步完成`)
+    await refreshAll()
+  } catch (e: any) {
+    console.error(`${name} smart sync failed:`, e)
+  } finally {
+    runningMap.value[name] = false
+  }
+}
+
+async function submitSmartSync() {
+  if (!configTarget.value) return
+  configRunning.value = true
+  try {
+    await api.post(`/collectors/${configTarget.value.name}/smart-sync`, { params: configParams.value })
+    ElMessage.success(`${configTarget.value.name} 智能同步完成`)
+    configDialogVisible.value = false
+    await refreshAll()
+  } catch (e: any) {
+    console.error(`${configTarget.value.name} smart sync failed:`, e)
   } finally {
     configRunning.value = false
   }
@@ -533,7 +565,8 @@ onUnmounted(() => {
           </el-table-column>
           <el-table-column label="状态" width="80">
             <template #default="{ row }">
-              <el-tag :type="statusTag(row.status).type as any" size="small">{{ statusTag(row.status).text }}</el-tag>
+              <el-tag v-if="collectorProgress[row.name] || runningMap[row.name]" type="warning" size="small">运行中</el-tag>
+              <el-tag v-else :type="statusTag(row.status).type as any" size="small">{{ statusTag(row.status).text }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="最后采集" min-width="150">
@@ -546,16 +579,20 @@ onUnmounted(() => {
               {{ formatRecords(row.last_count) }}
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="320" fixed="right">
+          <el-table-column label="操作" width="400" fixed="right">
             <template #default="{ row }">
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
                 <template v-if="isPerStockCollector(row)">
                   <el-button size="small" type="success" plain
-                             @click="runCollector(row.name, false)" :loading="runningMap[row.name]">
-                    全市场增量同步
+                             @click="smartSync(row.name)" :loading="runningMap[row.name]">
+                    智能增量同步
                   </el-button>
                   <el-button size="small" type="primary" plain @click="openConfig(row)">
                     自定义同步
+                  </el-button>
+                  <el-button size="small" type="warning" plain
+                             @click="runCollector(row.name, false)" :loading="runningMap[row.name]">
+                    全市场增量同步
                   </el-button>
                   <el-button size="small" type="danger" plain
                              @click="runCollectorBatchForce(row.name)" :loading="runningMap[row.name]">
@@ -564,8 +601,11 @@ onUnmounted(() => {
                 </template>
                 <template v-else>
                   <el-button size="small" type="success" plain
-                             @click="runCollector(row.name, false)" :loading="runningMap[row.name]">
-                    增量同步
+                             @click="smartSync(row.name)" :loading="runningMap[row.name]">
+                    智能增量同步
+                  </el-button>
+                  <el-button size="small" type="primary" plain @click="openConfig(row)">
+                    自定义同步
                   </el-button>
                   <el-button size="small" type="danger" plain
                              @click="runCollector(row.name, true)" :loading="runningMap[row.name]">
@@ -768,6 +808,9 @@ onUnmounted(() => {
       <template #footer>
         <div style="display:flex;gap:8px;justify-content:flex-end;">
           <el-button @click="configDialogVisible = false">取消</el-button>
+          <el-button type="success" :loading="configRunning" @click="submitSmartSync()">
+            智能增量同步
+          </el-button>
           <el-button type="primary" :loading="configRunning" @click="submitConfig(false)">
             自定义同步（增量）
           </el-button>

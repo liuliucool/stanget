@@ -105,6 +105,8 @@ class TestBaseCollector:
         class DummyCollector(BaseCollector):
             name = "test_api"
             display_name = "Test API"
+            description = "Test description"
+            fields = ["field1", "field2"]
             category = "test_cat"
             target_table = "test_table"
             params_schema = {"type": "object", "properties": {}}
@@ -119,6 +121,8 @@ class TestBaseCollector:
         # All class attributes present
         assert hasattr(c, "name")
         assert hasattr(c, "display_name")
+        assert hasattr(c, "description")
+        assert hasattr(c, "fields")
         assert hasattr(c, "category")
         assert hasattr(c, "target_table")
         assert hasattr(c, "params_schema")

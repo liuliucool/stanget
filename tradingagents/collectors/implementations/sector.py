@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime
 
 import pandas as pd
 
@@ -34,6 +35,9 @@ class SectorCollector(BaseCollector):
     def map_fields(self, raw_df: pd.DataFrame) -> pd.DataFrame:
         field_map = AKSHARE_FIELD_MAPS.get("stock_board_industry_name_em", {})
         df = raw_df.rename(columns=field_map)
+        # Inject date -- the API returns a snapshot for today
+        if "date" not in df.columns:
+            df["date"] = datetime.now().strftime("%Y-%m-%d")
         schema = TABLE_SCHEMAS.get("stock_sector", {})
         cols = [c for c in schema if c in df.columns]
         return df[cols]

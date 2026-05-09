@@ -99,6 +99,20 @@ MODEL_OPTIONS: ProviderModeOptions = {
             ("Custom model ID", "custom"),
         ],
     },
+    "xiaomi": {
+        "quick": [
+            ("MiMo V2.5 Pro [1M] — 旗舰推理，1M上下文", "mimo-v2.5-pro[1m]"),
+            ("MiMo V2.5 [1M] — 标准版，1M上下文", "mimo-v2.5[1m]"),
+            ("MiMo V2 Flash — 轻量快速", "mimo-v2-flash"),
+            ("Custom model ID", "custom"),
+        ],
+        "deep": [
+            ("MiMo V2.5 Pro [1M] — 旗舰推理，1M上下文", "mimo-v2.5-pro[1m]"),
+            ("MiMo V2 Pro [1M] — 上一代旗舰，1M上下文", "mimo-v2-pro[1m]"),
+            ("MiMo V2.5 [1M] — 标准版，1M上下文", "mimo-v2.5[1m]"),
+            ("Custom model ID", "custom"),
+        ],
+    },
     # OpenRouter: fetched dynamically. Azure: any deployed model name.
     "ollama": {
         "quick": [

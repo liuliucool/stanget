@@ -1,0 +1,74 @@
+- generic [ref=e38]:
+  - complementary [ref=e39]:
+    - generic [ref=e40]: TradingAgents
+    - menubar [ref=e41]:
+      - menuitem "仪表盘" [ref=e42] [cursor=pointer]:
+        - img [ref=e44]
+        - text: 仪表盘
+      - menuitem "新建分析" [ref=e46] [cursor=pointer]:
+        - img [ref=e48]
+        - text: 新建分析
+      - menuitem "分析历史" [ref=e50] [cursor=pointer]:
+        - img [ref=e52]
+        - text: 分析历史
+      - menuitem "股票对比" [ref=e54] [cursor=pointer]:
+        - img [ref=e56]
+        - text: 股票对比
+      - separator [ref=e58]
+      - menuitem "数据采集" [ref=e59] [cursor=pointer]:
+        - img [ref=e61]
+        - text: 数据采集
+      - menuitem "系统配置" [ref=e63] [cursor=pointer]:
+        - img [ref=e65]
+        - text: 系统配置
+      - menuitem "用户管理" [ref=e67] [cursor=pointer]:
+        - img [ref=e69]
+        - text: 用户管理
+  - generic [ref=e71]:
+    - generic [ref=e72]:
+      - img [ref=e74] [cursor=pointer]
+      - generic [ref=e76]:
+        - generic [ref=e77]: testadmin
+        - generic [ref=e79]: 管理员
+        - button "退出" [ref=e80] [cursor=pointer]:
+          - generic [ref=e81]: 退出
+    - main [ref=e82]:
+      - generic [ref=e83]:
+        - generic [ref=e84]:
+          - generic [ref=e86]:
+            - generic [ref=e87]: 总分析次数
+            - generic [ref=e88]: "0"
+          - generic [ref=e90]:
+            - generic [ref=e91]: 平均收益率
+            - generic [ref=e92]: 0%
+          - generic [ref=e94]:
+            - generic [ref=e95]: 胜率
+            - generic [ref=e96]: 0%
+          - generic [ref=e98]:
+            - generic [ref=e99]: 运行中任务
+            - generic [ref=e100]: "0"
+        - generic [ref=e101]:
+          - generic [ref=e103]:
+            - generic [ref=e104]: 最近分析
+            - button "查看全部 →" [ref=e105] [cursor=pointer]:
+              - generic [ref=e106]: 查看全部 →
+          - generic [ref=e109]:
+            - table [ref=e111]:
+              - rowgroup [ref=e119]:
+                - row "股票 日期 信号 收益率 状态 操作" [ref=e120]:
+                  - columnheader "股票" [ref=e121]:
+                    - generic [ref=e122]: 股票
+                  - columnheader "日期" [ref=e123]:
+                    - generic [ref=e124]: 日期
+                  - columnheader "信号" [ref=e125]:
+                    - generic [ref=e126]: 信号
+                  - columnheader "收益率" [ref=e127]:
+                    - generic [ref=e128]: 收益率
+                  - columnheader "状态" [ref=e129]:
+                    - generic [ref=e130]: 状态
+                  - columnheader "操作" [ref=e131]:
+                    - generic [ref=e132]: 操作
+            - generic [ref=e136]:
+              - table:
+                - rowgroup
+              - generic [ref=e138]: No Data

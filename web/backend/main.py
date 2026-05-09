@@ -41,6 +41,13 @@ def on_startup():
                     conn.execute(text(f"ALTER TABLE stock_ohlcv ADD COLUMN {col} REAL"))
                     conn.commit()
 
+        # analysis_tasks: batch_id
+        if "analysis_tasks" in inspector.get_table_names():
+            task_cols = {c["name"] for c in inspector.get_columns("analysis_tasks")}
+            if "batch_id" not in task_cols:
+                conn.execute(text("ALTER TABLE analysis_tasks ADD COLUMN batch_id VARCHAR"))
+                conn.commit()
+
     # Seed default prompts
     from web.backend.services.prompt_service import seed_default_prompts
     from web.backend.database import SessionLocal

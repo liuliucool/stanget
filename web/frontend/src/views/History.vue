@@ -20,12 +20,11 @@ const grouped = computed(() => {
     if (!map[t.ticker]) map[t.ticker] = []
     map[t.ticker].push(t)
   }
-  return Object.entries(map).map(([ticker, items]) => ({
-    ticker,
-    count: items.length,
-    latest: items[0],
-    items,
-  })).filter(g => !search.value || g.ticker.includes(search.value.toUpperCase()))
+  return Object.entries(map).map(([ticker, items]) => {
+    const returns = items.filter(t => t.return_pct != null).map(t => t.return_pct)
+    const avgReturn = returns.length ? +(returns.reduce((a, b) => a + b, 0) / returns.length).toFixed(2) : null
+    return { ticker, count: items.length, latest: items[0], items, avgReturn }
+  }).filter(g => !search.value || g.ticker.includes(search.value.toUpperCase()))
 })
 
 const filtered = computed(() => {
@@ -61,6 +60,9 @@ const signalColor = (s: string) => {
           <div>
             <span style="font-weight:bold;font-size:16px;">{{ g.ticker }}</span>
             <span style="color:#8b949e;margin-left:12px;">{{ g.count }} 次分析</span>
+            <span v-if="g.avgReturn != null" style="margin-left:12px;font-weight:bold;" :style="{color: g.avgReturn >= 0 ? '#3fb950' : '#f85149'}">
+              平均 {{ g.avgReturn > 0 ? '+' : '' }}{{ g.avgReturn }}%
+            </span>
           </div>
           <el-tag v-if="g.latest.signal" :color="signalColor(g.latest.signal)" style="border:none;color:white;">{{ g.latest.signal }}</el-tag>
         </div>

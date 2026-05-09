@@ -5,7 +5,7 @@ import api from '../api'
 
 const router = useRouter()
 const tasks = ref<any[]>([])
-const stats = ref({ total: 0, avgReturn: 0, sharpe: 0, running: 0 })
+const stats = ref({ total: 0, avgReturn: 0, winRate: 0, running: 0 })
 
 onMounted(async () => {
   try {
@@ -16,7 +16,10 @@ onMounted(async () => {
     stats.value.running = data.filter((t: any) => t.status === 'running').length
     if (completed.length) {
       const returns = completed.filter((t: any) => t.return_pct != null).map((t: any) => t.return_pct)
-      stats.value.avgReturn = returns.length ? +(returns.reduce((a: number, b: number) => a + b, 0) / returns.length).toFixed(2) : 0
+      if (returns.length) {
+        stats.value.avgReturn = +(returns.reduce((a: number, b: number) => a + b, 0) / returns.length).toFixed(2)
+        stats.value.winRate = +((returns.filter((r: number) => r > 0).length / returns.length) * 100).toFixed(1)
+      }
     }
   } catch {}
 })
@@ -44,8 +47,8 @@ const statusColor = (s: string) => {
         <div style="font-size:28px;font-weight:bold;color:#3fb950;margin-top:8px;">{{ stats.avgReturn }}%</div>
       </el-card>
       <el-card shadow="never" style="background:#161b22;border:1px solid #30363d;">
-        <div style="color:#8b949e;font-size:13px;">夏普比率</div>
-        <div style="font-size:28px;font-weight:bold;color:#f0883e;margin-top:8px;">{{ stats.sharpe }}</div>
+        <div style="color:#8b949e;font-size:13px;">胜率</div>
+        <div style="font-size:28px;font-weight:bold;color:#f0883e;margin-top:8px;">{{ stats.winRate }}%</div>
       </el-card>
       <el-card shadow="never" style="background:#161b22;border:1px solid #30363d;">
         <div style="color:#8b949e;font-size:13px;">运行中任务</div>

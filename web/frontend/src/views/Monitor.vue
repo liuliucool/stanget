@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import api from '../api'
 
 const route = useRoute()
+const router = useRouter()
 const taskId = route.params.id
 const connected = ref(false)
 const activeTab = ref('messages')
+const isCompleted = ref(false)
 
 const agentTeams = ref([
   { name: '分析师团队', agents: [
@@ -84,6 +87,7 @@ onMounted(() => {
         break
       case 'completed':
         clearInterval(timer)
+        isCompleted.value = true
         break
     }
   }
@@ -142,6 +146,7 @@ const statusColor = (s: string) => {
         <div style="display:flex;gap:16px;">
           <span :style="{color: activeTab === 'messages' ? '#58a6ff' : '#8b949e', cursor:'pointer', borderBottom: activeTab === 'messages' ? '2px solid #58a6ff' : 'none', paddingBottom: '4px'}" @click="activeTab='messages'">消息流</span>
           <span :style="{color: activeTab === 'report' ? '#58a6ff' : '#8b949e', cursor:'pointer', borderBottom: activeTab === 'report' ? '2px solid #58a6ff' : 'none', paddingBottom: '4px'}" @click="activeTab='report'">当前报告</span>
+          <span v-if="isCompleted" :style="{color: activeTab === 'full' ? '#58a6ff' : '#8b949e', cursor:'pointer', borderBottom: activeTab === 'full' ? '2px solid #58a6ff' : 'none', paddingBottom: '4px'}" @click="activeTab='full'">完整报告</span>
         </div>
         <div style="display:flex;gap:12px;align-items:center;font-size:12px;">
           <span :style="{color: connected ? '#3fb950' : '#f85149'}">● {{ connected ? '已连接' : '断开' }}</span>
@@ -159,8 +164,13 @@ const statusColor = (s: string) => {
           </div>
           <div v-if="!messages.length" style="text-align:center;color:#484f58;padding:40px;">等待消息...</div>
         </template>
-        <template v-else>
+        <template v-else-if="activeTab === 'report'">
           <div style="color:#c9d1d9;font-size:13px;white-space:pre-wrap;">{{ currentReport || '等待报告...' }}</div>
+        </template>
+        <template v-else>
+          <div style="text-align:center;padding:20px;">
+            <el-button type="primary" @click="router.push(`/analysis/${taskId}/report`)">查看完整报告</el-button>
+          </div>
         </template>
       </div>
     </div>

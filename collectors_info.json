@@ -1,0 +1,239 @@
+[
+  {
+    "name": "stock_lhb_detail_em",
+    "display_name": "龙虎榜",
+    "description": "获取龙虎榜交易详情，包括净买入额、买卖席位、上榜原因等，来源东方财富",
+    "category": "a_share_special",
+    "target_table": "stock_lhb",
+    "akshare_api": "stock_lhb_detail_em",
+    "type": "市场级",
+    "params": [
+      "start_date",
+      "end_date"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_margin_sse",
+    "display_name": "沪市融资融券",
+    "description": "获取沪市融资融券数据，包括融资买入额/融资余额/融券卖出量/融券余额，来源上交所",
+    "category": "a_share_special",
+    "target_table": "stock_margin",
+    "akshare_api": "stock_margin_sse",
+    "type": "市场级",
+    "params": [
+      "start_date",
+      "end_date"
+    ],
+    "rate_limit": 1.0
+  },
+  {
+    "name": "stock_margin_szse",
+    "display_name": "深市融资融券",
+    "description": "获取深市融资融券数据，包括融资买入额/融资余额/融券卖出量/融券余额，来源深交所",
+    "category": "a_share_special",
+    "target_table": "stock_margin",
+    "akshare_api": "stock_margin_szse",
+    "type": "市场级",
+    "params": [
+      "date"
+    ],
+    "rate_limit": 1.0
+  },
+  {
+    "name": "stock_hsgt_hist_em",
+    "display_name": "北向资金",
+    "description": "获取沪深港通北向资金历史数据，包括当日净买入/累计净买入/买卖成交额，来源东方财富",
+    "category": "a_share_special",
+    "target_table": "stock_northbound",
+    "akshare_api": "stock_hsgt_hist_em",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_dzjy_mrmx",
+    "display_name": "大宗交易",
+    "description": "获取大宗交易每日明细，包括成交价/收盘价/折溢率/成交量/买卖营业部，来源东方财富",
+    "category": "a_share_special",
+    "target_table": "stock_block_trades",
+    "akshare_api": "stock_dzjy_mrmx",
+    "type": "个股级",
+    "params": [
+      "symbol",
+      "start_date",
+      "end_date"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_gpzy_pledge_ratio_em",
+    "display_name": "股权质押",
+    "description": "获取股权质押数据，包括质押比例/质押股数等，来源东方财富",
+    "category": "a_share_special",
+    "target_table": "stock_pledge",
+    "akshare_api": "stock_gpzy_pledge_ratio_em",
+    "type": "市场级",
+    "params": [
+      "date"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_institute_hold",
+    "display_name": "机构持仓",
+    "description": "获取机构持仓数据，包括基金/QFII/社保持股比例及机构数量，来源东方财富",
+    "category": "a_share_special",
+    "target_table": "stock_institutional_holdings",
+    "akshare_api": "stock_institute_hold",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_board_industry_name_em",
+    "display_name": "行业板块",
+    "description": "获取行业板块数据，包括板块涨跌幅/排名/领涨股票等，来源东方财富",
+    "category": "a_share_special",
+    "target_table": "stock_industry",
+    "akshare_api": "stock_board_industry_name_em",
+    "type": "市场级",
+    "params": [],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_fhps_em",
+    "display_name": "分红历史",
+    "description": "获取分红历史数据，包括每股派息/股息率/除权除息日等，来源东方财富",
+    "category": "a_share_special",
+    "target_table": "stock_dividend",
+    "akshare_api": "stock_fhps_em",
+    "type": "市场级",
+    "params": [
+      "date"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_info_a_code_name",
+    "display_name": "A股股票列表",
+    "description": "获取全市场A股代码和名称，全量更新（退市股票会被移除）",
+    "category": "core_stock_apis",
+    "target_table": "stock_list",
+    "akshare_api": "stock_info_a_code_name",
+    "type": "市场级",
+    "params": [],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_zh_a_hist",
+    "display_name": "A股日线行情",
+    "description": "获取A股日线OHLCV行情数据，支持前复权/后复权，来源东方财富",
+    "category": "core_stock_apis",
+    "target_table": "stock_ohlcv",
+    "akshare_api": "stock_zh_a_hist",
+    "type": "个股级",
+    "params": [
+      "symbol",
+      "start_date",
+      "end_date",
+      "adjust"
+    ],
+    "rate_limit": 0.3
+  },
+  {
+    "name": "stock_financial_analysis_indicator_em",
+    "display_name": "财务指标",
+    "description": "获取个股主要财务指标，包括PE/PB/ROE/EPS/营收增长率等，来源东方财富",
+    "category": "fundamental_data",
+    "target_table": "stock_fundamentals",
+    "akshare_api": "stock_financial_analysis_indicator_em",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_balance_sheet_by_report_em",
+    "display_name": "资产负债表",
+    "description": "获取个股资产负债表，包括总资产/总负债/所有者权益/商誉等，来源东方财富",
+    "category": "fundamental_data",
+    "target_table": "stock_balance_sheet",
+    "akshare_api": "stock_balance_sheet_by_report_em",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_cash_flow_sheet_by_report_em",
+    "display_name": "现金流量表",
+    "description": "获取个股现金流量表，包括经营/投资/筹资活动现金流净额，来源东方财富",
+    "category": "fundamental_data",
+    "target_table": "stock_cash_flow",
+    "akshare_api": "stock_cash_flow_sheet_by_report_em",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_profit_sheet_by_report_em",
+    "display_name": "利润表",
+    "description": "获取个股利润表，包括营收/净利润/扣非净利润/毛利润等，来源东方财富",
+    "category": "fundamental_data",
+    "target_table": "stock_profit_sheet",
+    "akshare_api": "stock_profit_sheet_by_report_em",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_news_em",
+    "display_name": "个股新闻",
+    "description": "获取个股相关新闻，包括标题/内容/来源/发布时间等，来源东方财富",
+    "category": "news_data",
+    "target_table": "stock_news",
+    "akshare_api": "stock_news_em",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_hold_management_detail_em",
+    "display_name": "内部人交易",
+    "description": "获取董监高持股变动明细，包括变动股数/成交均价/变动后持股等，来源东方财富",
+    "category": "news_data",
+    "target_table": "stock_insider_trades",
+    "akshare_api": "stock_hold_management_detail_em",
+    "type": "个股级",
+    "params": [
+      "symbol"
+    ],
+    "rate_limit": 0.5
+  },
+  {
+    "name": "stock_js_weibo_report",
+    "display_name": "微博情绪",
+    "description": "获取微博股票情绪数据，包括热搜排名/热度值/情绪指数，来源东方财富",
+    "category": "sentiment_data",
+    "target_table": "stock_weibo_sentiment",
+    "akshare_api": "stock_js_weibo_report",
+    "type": "市场级",
+    "params": [
+      "time_period"
+    ],
+    "rate_limit": 0.5
+  }
+]

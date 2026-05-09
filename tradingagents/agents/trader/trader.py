@@ -8,10 +8,12 @@ from langchain_core.messages import AIMessage
 
 from tradingagents.agents.schemas import TraderProposal, render_trader_proposal
 from tradingagents.agents.utils.agent_utils import build_instrument_context
+from tradingagents.agents.utils.prompt_registry import get_prompt
 from tradingagents.agents.utils.structured import (
     bind_structured,
     invoke_structured_or_freetext,
 )
+from tradingagents.dataflows.config import get_config
 
 
 def create_trader(llm):
@@ -21,6 +23,17 @@ def create_trader(llm):
         company_name = state["company_of_interest"]
         instrument_context = build_instrument_context(company_name)
         investment_plan = state["investment_plan"]
+
+        config = get_config()
+        language = config.get("agent_prompt_language", "Chinese")
+        lang_key = "zh" if language.strip().lower() != "english" else "en"
+        user_id = config.get("user_id")
+        prompt_template = get_prompt("trader", lang_key, user_id)
+        user_content = prompt_template.format(
+            company_name=company_name,
+            instrument_context=instrument_context,
+            investment_plan=investment_plan,
+        )
 
         messages = [
             {
@@ -33,14 +46,7 @@ def create_trader(llm):
             },
             {
                 "role": "user",
-                "content": (
-                    f"Based on a comprehensive analysis by a team of analysts, here is an investment "
-                    f"plan tailored for {company_name}. {instrument_context} This plan incorporates "
-                    f"insights from current technical market trends, macroeconomic indicators, and "
-                    f"social media sentiment. Use this plan as a foundation for evaluating your next "
-                    f"trading decision.\n\nProposed Investment Plan: {investment_plan}\n\n"
-                    f"Leverage these insights to make an informed and strategic decision."
-                ),
+                "content": user_content,
             },
         ]
 

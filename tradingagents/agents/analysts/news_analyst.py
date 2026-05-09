@@ -5,9 +5,8 @@ from tradingagents.agents.utils.agent_utils import (
     get_language_instruction,
     get_news,
 )
+from tradingagents.agents.utils.prompt_registry import get_prompt
 from tradingagents.dataflows.config import get_config
-
-SYSTEM_MESSAGE_ZH = """你是一位新闻研究员，负责分析过去一周的近期新闻和趋势。请撰写一份全面的报告，阐述与交易和宏观经济学相关的世界当前状况。使用可用工具：get_news(query, start_date, end_date)用于公司特定或定向新闻搜索，get_global_news(curr_date, look_back_days, limit)用于更广泛的宏观经济新闻。提供具体、可操作的见解和支撑证据，帮助交易者做出明智的决策。"""
 
 
 def create_news_analyst(llm):
@@ -21,14 +20,13 @@ def create_news_analyst(llm):
         ]
 
         config = get_config()
-        if config.get("agent_prompt_language", "English").strip().lower() != "english":
-            system_message = SYSTEM_MESSAGE_ZH + """ 确保在报告末尾附加一个Markdown表格，以组织报告中的关键要点，使其条理清晰、易于阅读。"""
-        else:
-            system_message = (
-                "You are a news researcher tasked with analyzing recent news and trends over the past week. Please write a comprehensive report of the current state of the world that is relevant for trading and macroeconomics. Use the available tools: get_news(query, start_date, end_date) for company-specific or targeted news searches, and get_global_news(curr_date, look_back_days, limit) for broader macroeconomic news. Provide specific, actionable insights with supporting evidence to help traders make informed decisions."
-                + """ Make sure to append a Markdown table at the end of the report to organize key points in the report, organized and easy to read."""
-                + get_language_instruction()
-            )
+        language = config.get("agent_prompt_language", "Chinese")
+        lang_key = "zh" if language.strip().lower() != "english" else "en"
+        user_id = config.get("user_id")
+        system_message = get_prompt("news_analyst", lang_key, user_id)
+        system_message = system_message.replace(
+            "{language_instruction}", get_language_instruction()
+        )
 
         prompt = ChatPromptTemplate.from_messages(
             [

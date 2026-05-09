@@ -1,0 +1,629 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - generic [ref=e5]: TradingAgents
+    - menubar [ref=e6]:
+      - menuitem "仪表盘" [ref=e7] [cursor=pointer]:
+        - img [ref=e9]
+        - text: 仪表盘
+      - menuitem "新建分析" [ref=e11] [cursor=pointer]:
+        - img [ref=e13]
+        - text: 新建分析
+      - menuitem "分析历史" [ref=e15] [cursor=pointer]:
+        - img [ref=e17]
+        - text: 分析历史
+      - menuitem "股票对比" [ref=e19] [cursor=pointer]:
+        - img [ref=e21]
+        - text: 股票对比
+      - separator [ref=e23]
+      - menuitem "数据采集" [ref=e24] [cursor=pointer]:
+        - img [ref=e26]
+        - text: 数据采集
+      - menuitem "系统配置" [ref=e28] [cursor=pointer]:
+        - img [ref=e30]
+        - text: 系统配置
+      - menuitem "用户管理" [ref=e32] [cursor=pointer]:
+        - img [ref=e34]
+        - text: 用户管理
+  - generic [ref=e36]:
+    - generic [ref=e37]:
+      - img [ref=e39] [cursor=pointer]
+      - generic [ref=e41]:
+        - generic [ref=e42]: testadmin
+        - generic [ref=e44]: 管理员
+        - button "退出" [ref=e45] [cursor=pointer]:
+          - generic [ref=e46]: 退出
+    - main [ref=e47]:
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - heading "数据采集管理" [level=2] [ref=e51]
+          - button "全部采集" [ref=e52] [cursor=pointer]:
+            - generic [ref=e53]: 全部采集
+        - generic [ref=e54]:
+          - generic [ref=e55]:
+            - generic [ref=e56]: 采集器总数
+            - generic [ref=e57]: "19"
+            - generic [ref=e58]: "启用: 0"
+          - generic [ref=e59]:
+            - generic [ref=e60]: 数据记录
+            - generic [ref=e61]: "0"
+            - generic [ref=e62]: "数据库: 0 MB"
+          - generic [ref=e63]:
+            - generic [ref=e64]: 今日采集
+            - generic [ref=e65]: "0"
+            - generic [ref=e66]: "成功率: 0%"
+          - generic [ref=e67]:
+            - generic [ref=e68]: 同步建议
+            - generic [ref=e69]: "15"
+            - generic [ref=e70]: 15 项紧急
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - generic [ref=e73]: 同步建议
+            - generic [ref=e75]: "15"
+          - generic [ref=e76]:
+            - generic [ref=e77]:
+              - generic [ref=e79]:
+                - generic [ref=e80]: A股日线行情
+                - generic [ref=e81]: 表中无数据，必须同步
+              - button "同步" [ref=e82] [cursor=pointer]:
+                - generic [ref=e83]: 同步
+            - generic [ref=e84]:
+              - generic [ref=e86]:
+                - generic [ref=e87]: 财务指标
+                - generic [ref=e88]: 表中无数据，必须同步
+              - button "同步" [ref=e89] [cursor=pointer]:
+                - generic [ref=e90]: 同步
+            - generic [ref=e91]:
+              - generic [ref=e93]:
+                - generic [ref=e94]: 资产负债表
+                - generic [ref=e95]: 表中无数据，必须同步
+              - button "同步" [ref=e96] [cursor=pointer]:
+                - generic [ref=e97]: 同步
+            - generic [ref=e98]:
+              - generic [ref=e100]:
+                - generic [ref=e101]: stock_cashflow
+                - generic [ref=e102]: 表中无数据，必须同步
+              - button "同步" [disabled] [ref=e103]:
+                - generic [ref=e104]: 同步
+            - generic [ref=e105]:
+              - generic [ref=e107]:
+                - generic [ref=e108]: stock_income_statement
+                - generic [ref=e109]: 表中无数据，必须同步
+              - button "同步" [disabled] [ref=e110]:
+                - generic [ref=e111]: 同步
+            - generic [ref=e112]:
+              - generic [ref=e114]:
+                - generic [ref=e115]: stock_insider_transactions
+                - generic [ref=e116]: 表中无数据，必须同步
+              - button "同步" [disabled] [ref=e117]:
+                - generic [ref=e118]: 同步
+            - generic [ref=e119]:
+              - generic [ref=e121]:
+                - generic [ref=e122]: 龙虎榜
+                - generic [ref=e123]: 表中无数据，必须同步
+              - button "同步" [ref=e124] [cursor=pointer]:
+                - generic [ref=e125]: 同步
+            - generic [ref=e126]:
+              - generic [ref=e128]:
+                - generic [ref=e129]: 沪市融资融券
+                - generic [ref=e130]: 表中无数据，必须同步
+              - button "同步" [ref=e131] [cursor=pointer]:
+                - generic [ref=e132]: 同步
+            - generic [ref=e133]:
+              - generic [ref=e135]:
+                - generic [ref=e136]: 北向资金
+                - generic [ref=e137]: 表中无数据，必须同步
+              - button "同步" [ref=e138] [cursor=pointer]:
+                - generic [ref=e139]: 同步
+            - generic [ref=e140]:
+              - generic [ref=e142]:
+                - generic [ref=e143]: stock_block_trade
+                - generic [ref=e144]: 表中无数据，必须同步
+              - button "同步" [disabled] [ref=e145]:
+                - generic [ref=e146]: 同步
+            - generic [ref=e147]:
+              - generic [ref=e149]:
+                - generic [ref=e150]: 股权质押
+                - generic [ref=e151]: 表中无数据，必须同步
+              - button "同步" [ref=e152] [cursor=pointer]:
+                - generic [ref=e153]: 同步
+            - generic [ref=e154]:
+              - generic [ref=e156]:
+                - generic [ref=e157]: stock_institutional
+                - generic [ref=e158]: 表中无数据，必须同步
+              - button "同步" [disabled] [ref=e159]:
+                - generic [ref=e160]: 同步
+            - generic [ref=e161]:
+              - generic [ref=e163]:
+                - generic [ref=e164]: stock_sector
+                - generic [ref=e165]: 表中无数据，必须同步
+              - button "同步" [disabled] [ref=e166]:
+                - generic [ref=e167]: 同步
+            - generic [ref=e168]:
+              - generic [ref=e170]:
+                - generic [ref=e171]: 分红历史
+                - generic [ref=e172]: 表中无数据，必须同步
+              - button "同步" [ref=e173] [cursor=pointer]:
+                - generic [ref=e174]: 同步
+            - generic [ref=e175]:
+              - generic [ref=e177]:
+                - generic [ref=e178]: 微博情绪
+                - generic [ref=e179]: 表中无数据，必须同步
+              - button "同步" [ref=e180] [cursor=pointer]:
+                - generic [ref=e181]: 同步
+        - generic [ref=e182]:
+          - tablist [ref=e186]:
+            - tab "采集器" [selected] [ref=e188]
+            - tab "采集日志" [ref=e189]
+            - tab "数据管理" [ref=e190]
+            - tab "系统配置" [ref=e191]
+          - tabpanel "采集器" [ref=e193]:
+            - generic [ref=e194]:
+              - button "全部" [ref=e195] [cursor=pointer]:
+                - generic [ref=e196]: 全部
+              - button "行情数据" [ref=e197] [cursor=pointer]:
+                - generic [ref=e198]: 行情数据
+              - button "基本面" [ref=e199] [cursor=pointer]:
+                - generic [ref=e200]: 基本面
+              - button "新闻" [ref=e201] [cursor=pointer]:
+                - generic [ref=e202]: 新闻
+              - button "特色数据" [ref=e203] [cursor=pointer]:
+                - generic [ref=e204]: 特色数据
+              - button "情绪数据" [ref=e205] [cursor=pointer]:
+                - generic [ref=e206]: 情绪数据
+            - generic [ref=e208]:
+              - table [ref=e210]:
+                - rowgroup [ref=e219]:
+                  - row "名称 分类 状态 最后采集 条数 操作" [ref=e220]:
+                    - columnheader [ref=e221]
+                    - columnheader "名称" [ref=e222]:
+                      - generic [ref=e223]: 名称
+                    - columnheader "分类" [ref=e224]:
+                      - generic [ref=e225]: 分类
+                    - columnheader "状态" [ref=e226]:
+                      - generic [ref=e227]: 状态
+                    - columnheader "最后采集" [ref=e228]:
+                      - generic [ref=e229]: 最后采集
+                    - columnheader "条数" [ref=e230]:
+                      - generic [ref=e231]: 条数
+                    - columnheader "操作" [ref=e232]:
+                      - generic [ref=e233]: 操作
+              - table [ref=e238]:
+                - rowgroup [ref=e247]:
+                  - row "Expand this row A股日线行情 行情数据 未运行 -- 0 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e248]:
+                    - cell "Expand this row" [ref=e249]:
+                      - button "Expand this row" [ref=e251] [cursor=pointer]:
+                        - img [ref=e253]
+                    - cell "A股日线行情" [ref=e255]:
+                      - generic [ref=e256]: A股日线行情
+                    - cell "行情数据" [ref=e257]:
+                      - generic [ref=e258]: 行情数据
+                    - cell "未运行" [ref=e259]:
+                      - generic [ref=e262]: 未运行
+                    - cell "--" [ref=e263]:
+                      - generic [ref=e264]: "--"
+                    - cell "0" [ref=e265]:
+                      - generic [ref=e266]: "0"
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e267]:
+                      - generic [ref=e269]:
+                        - button "智能增量同步" [ref=e270] [cursor=pointer]:
+                          - generic [ref=e271]: 智能增量同步
+                        - button "自定义同步" [ref=e272] [cursor=pointer]:
+                          - generic [ref=e273]: 自定义同步
+                        - button "全市场增量同步" [ref=e274] [cursor=pointer]:
+                          - generic [ref=e275]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e276] [cursor=pointer]:
+                          - generic [ref=e277]: 全市场覆盖同步
+                  - row "Expand this row 财务指标 基本面 未运行 -- 5.8K 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e278]:
+                    - cell "Expand this row" [ref=e279]:
+                      - button "Expand this row" [ref=e281] [cursor=pointer]:
+                        - img [ref=e283]
+                    - cell "财务指标" [ref=e285]:
+                      - generic [ref=e286]: 财务指标
+                    - cell "基本面" [ref=e287]:
+                      - generic [ref=e288]: 基本面
+                    - cell "未运行" [ref=e289]:
+                      - generic [ref=e292]: 未运行
+                    - cell "--" [ref=e293]:
+                      - generic [ref=e294]: "--"
+                    - cell "5.8K" [ref=e295]:
+                      - generic [ref=e296]: 5.8K
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e297]:
+                      - generic [ref=e299]:
+                        - button "智能增量同步" [ref=e300] [cursor=pointer]:
+                          - generic [ref=e301]: 智能增量同步
+                        - button "自定义同步" [ref=e302] [cursor=pointer]:
+                          - generic [ref=e303]: 自定义同步
+                        - button "全市场增量同步" [ref=e304] [cursor=pointer]:
+                          - generic [ref=e305]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e306] [cursor=pointer]:
+                          - generic [ref=e307]: 全市场覆盖同步
+                  - row "Expand this row 资产负债表 基本面 未运行 -- 55 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e308]:
+                    - cell "Expand this row" [ref=e309]:
+                      - button "Expand this row" [ref=e311] [cursor=pointer]:
+                        - img [ref=e313]
+                    - cell "资产负债表" [ref=e315]:
+                      - generic [ref=e316]: 资产负债表
+                    - cell "基本面" [ref=e317]:
+                      - generic [ref=e318]: 基本面
+                    - cell "未运行" [ref=e319]:
+                      - generic [ref=e322]: 未运行
+                    - cell "--" [ref=e323]:
+                      - generic [ref=e324]: "--"
+                    - cell "55" [ref=e325]:
+                      - generic [ref=e326]: "55"
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e327]:
+                      - generic [ref=e329]:
+                        - button "智能增量同步" [ref=e330] [cursor=pointer]:
+                          - generic [ref=e331]: 智能增量同步
+                        - button "自定义同步" [ref=e332] [cursor=pointer]:
+                          - generic [ref=e333]: 自定义同步
+                        - button "全市场增量同步" [ref=e334] [cursor=pointer]:
+                          - generic [ref=e335]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e336] [cursor=pointer]:
+                          - generic [ref=e337]: 全市场覆盖同步
+                  - row "Expand this row 现金流量表 基本面 未运行 -- 0 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e338]:
+                    - cell "Expand this row" [ref=e339]:
+                      - button "Expand this row" [ref=e341] [cursor=pointer]:
+                        - img [ref=e343]
+                    - cell "现金流量表" [ref=e345]:
+                      - generic [ref=e346]: 现金流量表
+                    - cell "基本面" [ref=e347]:
+                      - generic [ref=e348]: 基本面
+                    - cell "未运行" [ref=e349]:
+                      - generic [ref=e352]: 未运行
+                    - cell "--" [ref=e353]:
+                      - generic [ref=e354]: "--"
+                    - cell "0" [ref=e355]:
+                      - generic [ref=e356]: "0"
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e357]:
+                      - generic [ref=e359]:
+                        - button "智能增量同步" [ref=e360] [cursor=pointer]:
+                          - generic [ref=e361]: 智能增量同步
+                        - button "自定义同步" [ref=e362] [cursor=pointer]:
+                          - generic [ref=e363]: 自定义同步
+                        - button "全市场增量同步" [ref=e364] [cursor=pointer]:
+                          - generic [ref=e365]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e366] [cursor=pointer]:
+                          - generic [ref=e367]: 全市场覆盖同步
+                  - row "Expand this row 利润表 基本面 未运行 -- 0 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e368]:
+                    - cell "Expand this row" [ref=e369]:
+                      - button "Expand this row" [ref=e371] [cursor=pointer]:
+                        - img [ref=e373]
+                    - cell "利润表" [ref=e375]:
+                      - generic [ref=e376]: 利润表
+                    - cell "基本面" [ref=e377]:
+                      - generic [ref=e378]: 基本面
+                    - cell "未运行" [ref=e379]:
+                      - generic [ref=e382]: 未运行
+                    - cell "--" [ref=e383]:
+                      - generic [ref=e384]: "--"
+                    - cell "0" [ref=e385]:
+                      - generic [ref=e386]: "0"
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e387]:
+                      - generic [ref=e389]:
+                        - button "智能增量同步" [ref=e390] [cursor=pointer]:
+                          - generic [ref=e391]: 智能增量同步
+                        - button "自定义同步" [ref=e392] [cursor=pointer]:
+                          - generic [ref=e393]: 自定义同步
+                        - button "全市场增量同步" [ref=e394] [cursor=pointer]:
+                          - generic [ref=e395]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e396] [cursor=pointer]:
+                          - generic [ref=e397]: 全市场覆盖同步
+                  - row "Expand this row 个股新闻 新闻 未运行 -- 5.6K 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e398]:
+                    - cell "Expand this row" [ref=e399]:
+                      - button "Expand this row" [ref=e401] [cursor=pointer]:
+                        - img [ref=e403]
+                    - cell "个股新闻" [ref=e405]:
+                      - generic [ref=e406]: 个股新闻
+                    - cell "新闻" [ref=e407]:
+                      - generic [ref=e408]: 新闻
+                    - cell "未运行" [ref=e409]:
+                      - generic [ref=e412]: 未运行
+                    - cell "--" [ref=e413]:
+                      - generic [ref=e414]: "--"
+                    - cell "5.6K" [ref=e415]:
+                      - generic [ref=e416]: 5.6K
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e417]:
+                      - generic [ref=e419]:
+                        - button "智能增量同步" [ref=e420] [cursor=pointer]:
+                          - generic [ref=e421]: 智能增量同步
+                        - button "自定义同步" [ref=e422] [cursor=pointer]:
+                          - generic [ref=e423]: 自定义同步
+                        - button "全市场增量同步" [ref=e424] [cursor=pointer]:
+                          - generic [ref=e425]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e426] [cursor=pointer]:
+                          - generic [ref=e427]: 全市场覆盖同步
+                  - row "Expand this row 内部人交易 新闻 未运行 -- 5.8K 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e428]:
+                    - cell "Expand this row" [ref=e429]:
+                      - button "Expand this row" [ref=e431] [cursor=pointer]:
+                        - img [ref=e433]
+                    - cell "内部人交易" [ref=e435]:
+                      - generic [ref=e436]: 内部人交易
+                    - cell "新闻" [ref=e437]:
+                      - generic [ref=e438]: 新闻
+                    - cell "未运行" [ref=e439]:
+                      - generic [ref=e442]: 未运行
+                    - cell "--" [ref=e443]:
+                      - generic [ref=e444]: "--"
+                    - cell "5.8K" [ref=e445]:
+                      - generic [ref=e446]: 5.8K
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e447]:
+                      - generic [ref=e449]:
+                        - button "智能增量同步" [ref=e450] [cursor=pointer]:
+                          - generic [ref=e451]: 智能增量同步
+                        - button "自定义同步" [ref=e452] [cursor=pointer]:
+                          - generic [ref=e453]: 自定义同步
+                        - button "全市场增量同步" [ref=e454] [cursor=pointer]:
+                          - generic [ref=e455]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e456] [cursor=pointer]:
+                          - generic [ref=e457]: 全市场覆盖同步
+                  - row "Expand this row 龙虎榜 特色数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e458]:
+                    - cell "Expand this row" [ref=e459]:
+                      - button "Expand this row" [ref=e461] [cursor=pointer]:
+                        - img [ref=e463]
+                    - cell "龙虎榜" [ref=e465]:
+                      - generic [ref=e466]: 龙虎榜
+                    - cell "特色数据" [ref=e467]:
+                      - generic [ref=e468]: 特色数据
+                    - cell "未运行" [ref=e469]:
+                      - generic [ref=e472]: 未运行
+                    - cell "--" [ref=e473]:
+                      - generic [ref=e474]: "--"
+                    - cell "0" [ref=e475]:
+                      - generic [ref=e476]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e477]:
+                      - generic [ref=e479]:
+                        - button "智能增量同步" [ref=e480] [cursor=pointer]:
+                          - generic [ref=e481]: 智能增量同步
+                        - button "自定义同步" [ref=e482] [cursor=pointer]:
+                          - generic [ref=e483]: 自定义同步
+                        - button "覆盖同步" [ref=e484] [cursor=pointer]:
+                          - generic [ref=e485]: 覆盖同步
+                  - row "Expand this row 沪市融资融券 特色数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e486]:
+                    - cell "Expand this row" [ref=e487]:
+                      - button "Expand this row" [ref=e489] [cursor=pointer]:
+                        - img [ref=e491]
+                    - cell "沪市融资融券" [ref=e493]:
+                      - generic [ref=e494]: 沪市融资融券
+                    - cell "特色数据" [ref=e495]:
+                      - generic [ref=e496]: 特色数据
+                    - cell "未运行" [ref=e497]:
+                      - generic [ref=e500]: 未运行
+                    - cell "--" [ref=e501]:
+                      - generic [ref=e502]: "--"
+                    - cell "0" [ref=e503]:
+                      - generic [ref=e504]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e505]:
+                      - generic [ref=e507]:
+                        - button "智能增量同步" [ref=e508] [cursor=pointer]:
+                          - generic [ref=e509]: 智能增量同步
+                        - button "自定义同步" [ref=e510] [cursor=pointer]:
+                          - generic [ref=e511]: 自定义同步
+                        - button "覆盖同步" [ref=e512] [cursor=pointer]:
+                          - generic [ref=e513]: 覆盖同步
+                  - row "Expand this row 深市融资融券 特色数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e514]:
+                    - cell "Expand this row" [ref=e515]:
+                      - button "Expand this row" [ref=e517] [cursor=pointer]:
+                        - img [ref=e519]
+                    - cell "深市融资融券" [ref=e521]:
+                      - generic [ref=e522]: 深市融资融券
+                    - cell "特色数据" [ref=e523]:
+                      - generic [ref=e524]: 特色数据
+                    - cell "未运行" [ref=e525]:
+                      - generic [ref=e528]: 未运行
+                    - cell "--" [ref=e529]:
+                      - generic [ref=e530]: "--"
+                    - cell "0" [ref=e531]:
+                      - generic [ref=e532]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e533]:
+                      - generic [ref=e535]:
+                        - button "智能增量同步" [ref=e536] [cursor=pointer]:
+                          - generic [ref=e537]: 智能增量同步
+                        - button "自定义同步" [ref=e538] [cursor=pointer]:
+                          - generic [ref=e539]: 自定义同步
+                        - button "覆盖同步" [ref=e540] [cursor=pointer]:
+                          - generic [ref=e541]: 覆盖同步
+                  - row "Expand this row 北向资金 特色数据 未运行 -- 5.8K 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e542]:
+                    - cell "Expand this row" [ref=e543]:
+                      - button "Expand this row" [ref=e545] [cursor=pointer]:
+                        - img [ref=e547]
+                    - cell "北向资金" [ref=e549]:
+                      - generic [ref=e550]: 北向资金
+                    - cell "特色数据" [ref=e551]:
+                      - generic [ref=e552]: 特色数据
+                    - cell "未运行" [ref=e553]:
+                      - generic [ref=e556]: 未运行
+                    - cell "--" [ref=e557]:
+                      - generic [ref=e558]: "--"
+                    - cell "5.8K" [ref=e559]:
+                      - generic [ref=e560]: 5.8K
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e561]:
+                      - generic [ref=e563]:
+                        - button "智能增量同步" [ref=e564] [cursor=pointer]:
+                          - generic [ref=e565]: 智能增量同步
+                        - button "自定义同步" [ref=e566] [cursor=pointer]:
+                          - generic [ref=e567]: 自定义同步
+                        - button "全市场增量同步" [ref=e568] [cursor=pointer]:
+                          - generic [ref=e569]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e570] [cursor=pointer]:
+                          - generic [ref=e571]: 全市场覆盖同步
+                  - row "Expand this row 大宗交易 特色数据 未运行 -- 5.8K 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e572]:
+                    - cell "Expand this row" [ref=e573]:
+                      - button "Expand this row" [ref=e575] [cursor=pointer]:
+                        - img [ref=e577]
+                    - cell "大宗交易" [ref=e579]:
+                      - generic [ref=e580]: 大宗交易
+                    - cell "特色数据" [ref=e581]:
+                      - generic [ref=e582]: 特色数据
+                    - cell "未运行" [ref=e583]:
+                      - generic [ref=e586]: 未运行
+                    - cell "--" [ref=e587]:
+                      - generic [ref=e588]: "--"
+                    - cell "5.8K" [ref=e589]:
+                      - generic [ref=e590]: 5.8K
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e591]:
+                      - generic [ref=e593]:
+                        - button "智能增量同步" [ref=e594] [cursor=pointer]:
+                          - generic [ref=e595]: 智能增量同步
+                        - button "自定义同步" [ref=e596] [cursor=pointer]:
+                          - generic [ref=e597]: 自定义同步
+                        - button "全市场增量同步" [ref=e598] [cursor=pointer]:
+                          - generic [ref=e599]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e600] [cursor=pointer]:
+                          - generic [ref=e601]: 全市场覆盖同步
+                  - row "Expand this row 股权质押 特色数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e602]:
+                    - cell "Expand this row" [ref=e603]:
+                      - button "Expand this row" [ref=e605] [cursor=pointer]:
+                        - img [ref=e607]
+                    - cell "股权质押" [ref=e609]:
+                      - generic [ref=e610]: 股权质押
+                    - cell "特色数据" [ref=e611]:
+                      - generic [ref=e612]: 特色数据
+                    - cell "未运行" [ref=e613]:
+                      - generic [ref=e616]: 未运行
+                    - cell "--" [ref=e617]:
+                      - generic [ref=e618]: "--"
+                    - cell "0" [ref=e619]:
+                      - generic [ref=e620]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e621]:
+                      - generic [ref=e623]:
+                        - button "智能增量同步" [ref=e624] [cursor=pointer]:
+                          - generic [ref=e625]: 智能增量同步
+                        - button "自定义同步" [ref=e626] [cursor=pointer]:
+                          - generic [ref=e627]: 自定义同步
+                        - button "覆盖同步" [ref=e628] [cursor=pointer]:
+                          - generic [ref=e629]: 覆盖同步
+                  - row "Expand this row 机构持仓 特色数据 未运行 -- 5.8K 智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e630]:
+                    - cell "Expand this row" [ref=e631]:
+                      - button "Expand this row" [ref=e633] [cursor=pointer]:
+                        - img [ref=e635]
+                    - cell "机构持仓" [ref=e637]:
+                      - generic [ref=e638]: 机构持仓
+                    - cell "特色数据" [ref=e639]:
+                      - generic [ref=e640]: 特色数据
+                    - cell "未运行" [ref=e641]:
+                      - generic [ref=e644]: 未运行
+                    - cell "--" [ref=e645]:
+                      - generic [ref=e646]: "--"
+                    - cell "5.8K" [ref=e647]:
+                      - generic [ref=e648]: 5.8K
+                    - cell "智能增量同步 自定义同步 全市场增量同步 全市场覆盖同步" [ref=e649]:
+                      - generic [ref=e651]:
+                        - button "智能增量同步" [ref=e652] [cursor=pointer]:
+                          - generic [ref=e653]: 智能增量同步
+                        - button "自定义同步" [ref=e654] [cursor=pointer]:
+                          - generic [ref=e655]: 自定义同步
+                        - button "全市场增量同步" [ref=e656] [cursor=pointer]:
+                          - generic [ref=e657]: 全市场增量同步
+                        - button "全市场覆盖同步" [ref=e658] [cursor=pointer]:
+                          - generic [ref=e659]: 全市场覆盖同步
+                  - row "Expand this row 行业板块 特色数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e660]:
+                    - cell "Expand this row" [ref=e661]:
+                      - button "Expand this row" [ref=e663] [cursor=pointer]:
+                        - img [ref=e665]
+                    - cell "行业板块" [ref=e667]:
+                      - generic [ref=e668]: 行业板块
+                    - cell "特色数据" [ref=e669]:
+                      - generic [ref=e670]: 特色数据
+                    - cell "未运行" [ref=e671]:
+                      - generic [ref=e674]: 未运行
+                    - cell "--" [ref=e675]:
+                      - generic [ref=e676]: "--"
+                    - cell "0" [ref=e677]:
+                      - generic [ref=e678]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e679]:
+                      - generic [ref=e681]:
+                        - button "智能增量同步" [ref=e682] [cursor=pointer]:
+                          - generic [ref=e683]: 智能增量同步
+                        - button "自定义同步" [ref=e684] [cursor=pointer]:
+                          - generic [ref=e685]: 自定义同步
+                        - button "覆盖同步" [ref=e686] [cursor=pointer]:
+                          - generic [ref=e687]: 覆盖同步
+                  - row "Expand this row 分红历史 特色数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e688]:
+                    - cell "Expand this row" [ref=e689]:
+                      - button "Expand this row" [ref=e691] [cursor=pointer]:
+                        - img [ref=e693]
+                    - cell "分红历史" [ref=e695]:
+                      - generic [ref=e696]: 分红历史
+                    - cell "特色数据" [ref=e697]:
+                      - generic [ref=e698]: 特色数据
+                    - cell "未运行" [ref=e699]:
+                      - generic [ref=e702]: 未运行
+                    - cell "--" [ref=e703]:
+                      - generic [ref=e704]: "--"
+                    - cell "0" [ref=e705]:
+                      - generic [ref=e706]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e707]:
+                      - generic [ref=e709]:
+                        - button "智能增量同步" [ref=e710] [cursor=pointer]:
+                          - generic [ref=e711]: 智能增量同步
+                        - button "自定义同步" [ref=e712] [cursor=pointer]:
+                          - generic [ref=e713]: 自定义同步
+                        - button "覆盖同步" [ref=e714] [cursor=pointer]:
+                          - generic [ref=e715]: 覆盖同步
+                  - row "Expand this row 微博情绪 情绪数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e716]:
+                    - cell "Expand this row" [ref=e717]:
+                      - button "Expand this row" [ref=e719] [cursor=pointer]:
+                        - img [ref=e721]
+                    - cell "微博情绪" [ref=e723]:
+                      - generic [ref=e724]: 微博情绪
+                    - cell "情绪数据" [ref=e725]:
+                      - generic [ref=e726]: 情绪数据
+                    - cell "未运行" [ref=e727]:
+                      - generic [ref=e730]: 未运行
+                    - cell "--" [ref=e731]:
+                      - generic [ref=e732]: "--"
+                    - cell "0" [ref=e733]:
+                      - generic [ref=e734]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e735]:
+                      - generic [ref=e737]:
+                        - button "智能增量同步" [ref=e738] [cursor=pointer]:
+                          - generic [ref=e739]: 智能增量同步
+                        - button "自定义同步" [ref=e740] [cursor=pointer]:
+                          - generic [ref=e741]: 自定义同步
+                        - button "覆盖同步" [ref=e742] [cursor=pointer]:
+                          - generic [ref=e743]: 覆盖同步
+                  - row "Expand this row A股股票列表 行情数据 未运行 -- 0 智能增量同步 自定义同步 覆盖同步" [ref=e744]:
+                    - cell "Expand this row" [ref=e745]:
+                      - button "Expand this row" [ref=e747] [cursor=pointer]:
+                        - img [ref=e749]
+                    - cell "A股股票列表" [ref=e751]:
+                      - generic [ref=e752]: A股股票列表
+                    - cell "行情数据" [ref=e753]:
+                      - generic [ref=e754]: 行情数据
+                    - cell "未运行" [ref=e755]:
+                      - generic [ref=e801]: 未运行
+                    - cell "--" [ref=e759]:
+                      - generic [ref=e760]: "--"
+                    - cell "0" [ref=e761]:
+                      - generic [ref=e762]: "0"
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e763]:
+                      - generic [ref=e765]:
+                        - button "智能增量同步" [ref=e766] [cursor=pointer]:
+                          - generic [ref=e767]: 智能增量同步
+                        - button "自定义同步" [ref=e768] [cursor=pointer]:
+                          - generic [ref=e769]: 自定义同步
+                        - button "覆盖同步" [ref=e770] [cursor=pointer]:
+                          - generic [ref=e771]: 覆盖同步
+                  - row "Expand this row A股股票列表 行情数据 未运行 -- 5.5K 智能增量同步 自定义同步 覆盖同步" [ref=e772]:
+                    - cell "Expand this row" [ref=e773]:
+                      - button "Expand this row" [ref=e775] [cursor=pointer]:
+                        - img [ref=e777]
+                    - cell "A股股票列表" [ref=e779]:
+                      - generic [ref=e780]: A股股票列表
+                    - cell "行情数据" [ref=e781]:
+                      - generic [ref=e782]: 行情数据
+                    - cell "未运行" [ref=e783]:
+                      - generic [ref=e786]: 未运行
+                    - cell "--" [ref=e787]:
+                      - generic [ref=e788]: "--"
+                    - cell "5.5K" [ref=e789]:
+                      - generic [ref=e790]: 5.5K
+                    - cell "智能增量同步 自定义同步 覆盖同步" [ref=e791]:
+                      - generic [ref=e793]:
+                        - button "智能增量同步" [ref=e794] [cursor=pointer]:
+                          - generic [ref=e795]: 智能增量同步
+                        - button "自定义同步" [ref=e796] [cursor=pointer]:
+                          - generic [ref=e797]: 自定义同步
+                        - button "覆盖同步" [ref=e798] [cursor=pointer]:
+                          - generic [ref=e799]: 覆盖同步
